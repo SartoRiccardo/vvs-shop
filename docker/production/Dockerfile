@@ -1,5 +1,9 @@
 ##### Stage 1: build PHP extensions + install Composer deps #####
-FROM php:8.3-fpm-bookworm AS builder
+# Pinned to the php2shell fix release (CVE-2026-109618 / CVE-2026-109619,
+# CVSS 9.2 RCE in PHP core, fixed 2026-10-21). A floating tag would let a
+# rebuild silently pick up an unpatched 8.3.x while Docker Hub lags behind
+# php.net. Bump on each PHP security release.
+FROM php:8.3.35-fpm-bookworm AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=UTC
@@ -67,7 +71,7 @@ RUN composer install \
 COPY . .
 
 ##### Stage 2: slim runtime image #####
-FROM php:8.3-fpm-bookworm
+FROM php:8.3.35-fpm-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=UTC
