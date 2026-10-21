@@ -33,7 +33,7 @@
                 <x-admin::form.control-group.control
                     type="text"
                     :name="'currency_prices[' . $currency->id . ']'"
-                    :rules="'nullable|numeric|min:0'"
+                    :rules="'numeric|min_value:0'"
                     :value="$value"
                     :label="$currency->name"
                 />
