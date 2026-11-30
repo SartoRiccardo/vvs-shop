@@ -23,13 +23,48 @@
                 {{ $poll->copy('vote_registered') }}
             </p>
 
-            @if ($revealImage = $votedOption?->result_image ?: $votedOption?->image)
-                <img
-                    src="{{ asset('storage/'.$revealImage) }}"
-                    class="w-full max-w-[820px] rounded-xl shadow-lg"
-                    alt="{{ $votedOption->label }}"
-                />
+            @if ($votedOption?->result_html)
+                <div class="poll-reveal max-w-[820px]">
+                    {!! $votedOption->result_html !!}
+                </div>
+            @elseif ($revealImage = $votedOption?->image)
+                <div class="poll-reveal max-w-[820px]">
+                    <img src="{{ asset('storage/'.$revealImage) }}" alt="{{ $votedOption->label }}" />
+                </div>
             @endif
+
+            @push('styles')
+                <style>
+                    /* Reveal media styled like CMS content images. */
+                    .poll-reveal img,
+                    .poll-reveal video {
+                        display: block;
+                        width: 100%;
+                        height: auto;
+                        margin: 1.5rem auto;
+                        border-radius: 12px;
+                        box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+                    }
+
+                    @media (min-width: 768px) {
+                        .poll-reveal img,
+                        .poll-reveal video {
+                            width: 80%;
+                        }
+                    }
+
+                    .poll-reveal p {
+                        color: #384860;
+                        line-height: 1.6;
+                    }
+
+                    .poll-reveal .muted {
+                        color: #8A85A3;
+                        font-size: .9em;
+                        font-style: italic;
+                    }
+                </style>
+            @endpush
         @elseif ($voterEmail)
             <!-- Verified: vote form -->
             <p class="mb-4 mt-6 max-w-[720px] text-sm text-gray-600">
