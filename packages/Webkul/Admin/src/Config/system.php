@@ -2333,6 +2333,15 @@ return [
                 'channel_based' => true,
                 'locale_based' => false,
             ], [
+                'name' => 'box_weight_kg',
+                'title' => 'Box weight (kg)',
+                'info' => 'Packaging weight added to the cart weight before matching rate bands.',
+                'type' => 'text',
+                'validation' => 'numeric|min:0',
+                'default' => '0.1',
+                'channel_based' => false,
+                'locale_based' => false,
+            ], [
                 'name' => 'manage_link',
                 'title' => 'Services & Rates',
                 'type' => 'blade',
