@@ -18,40 +18,18 @@
         @endif
 
         @if ($voted)
-            <!-- Results -->
+            <!-- Already voted: personalized reveal, no results shown to anyone -->
             <p class="mb-4 text-base font-medium text-green-600">
                 {{ $poll->copy('vote_registered') }}
             </p>
 
-            <div class="flex max-w-[720px] flex-col gap-5">
-                @foreach ($results as $option)
-                    <div>
-                        <div class="mb-1 flex items-center justify-between text-sm text-gray-600">
-                            <span class="flex items-center gap-2">
-                                @if ($option->image)
-                                    <img
-                                        src="{{ asset('storage/'.$option->image) }}"
-                                        class="h-8 w-8 rounded-lg object-cover"
-                                        alt=""
-                                    />
-                                @endif
-
-                                {{ $option->label }}
-                            </span>
-
-                            <span>{{ $option->percentage }}% ({{ $option->votes }})</span>
-                        </div>
-
-                        <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200">
-                            <div
-                                class="h-full rounded-full bg-navyBlue"
-                                style="width: {{ $option->percentage }}%"
-                            >
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+            @if ($revealImage = $votedOption?->result_image ?: $votedOption?->image)
+                <img
+                    src="{{ asset('storage/'.$revealImage) }}"
+                    class="w-full max-w-[820px] rounded-xl shadow-lg"
+                    alt="{{ $votedOption->label }}"
+                />
+            @endif
         @elseif ($voterEmail)
             <!-- Verified: vote form -->
             <p class="mb-4 mt-6 max-w-[720px] text-sm text-gray-600">

@@ -54,27 +54,17 @@ class PollController extends Controller
             ? $poll->votes()->where('email', $voterEmail)->exists()
             : false;
 
-        $results = null;
-
-        if ($voted) {
-            // Newsletter subscribers' votes count twice (weight snapshot on the vote row).
-            $total = $poll->options->sum(fn ($option) => $option->votes->sum('weight'));
-
-            $results = $poll->options->map(fn ($option) => (object) [
-                'label' => $option->label,
-                'image' => $option->image,
-                'votes' => $option->votes->sum('weight'),
-                'percentage' => $total
-                    ? round($option->votes->sum('weight') * 100 / $total)
-                    : 0,
-            ]);
-        }
+        // Results are never computed, shown, or exposed anywhere — voters must not
+        // see the poll status. Voters only get a personalized reveal of their pick.
+        $votedOption = $voterEmail
+            ? $poll->votes()->where('email', $voterEmail)->first()?->option
+            : null;
 
         return view('poll::shop.index', [
             'poll' => $poll,
             'voterEmail' => $voterEmail,
             'voted' => $voted,
-            'results' => $results,
+            'votedOption' => $votedOption,
             'pendingEmail' => session(self::PENDING_EMAIL_KEY),
             'subscribed' => $voterEmail
                 ? (bool) $this->subscribersListRepository->findOneWhere(['email' => $voterEmail, 'is_subscribed' => 1])
