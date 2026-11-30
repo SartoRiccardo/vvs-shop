@@ -61,7 +61,7 @@
 
                     <a
                         href="{{ route('shop.poll.view', $poll->slug) }}?forget=1"
-                        class="text-sm text-gray-400 underline"
+                        class="pl-2 text-sm text-gray-400 underline"
                     >
                         @lang('poll::app.shop.poll.not-you')
                     </a>
