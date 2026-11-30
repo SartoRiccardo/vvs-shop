@@ -33,6 +33,13 @@ class PollController extends Controller
      */
     public function view(string $slug)
     {
+        // Dev shortcut: /poll/{slug}?verified=you@example.com skips verification (local only).
+        if (app()->environment('local') && request()->filled('verified')) {
+            session([self::VERIFIED_EMAIL_KEY => request()->query('verified')]);
+
+            return redirect()->route('shop.poll.view', $slug);
+        }
+
         if (request()->boolean('forget')) {
             session()->forget([self::VERIFIED_EMAIL_KEY, self::PENDING_EMAIL_KEY]);
 

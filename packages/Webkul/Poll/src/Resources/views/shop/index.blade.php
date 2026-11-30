@@ -5,10 +5,9 @@
         {{ $poll->question }}
     </x-slot>
 
-    <div class="mx-auto max-w-[600px] px-4 max-sm:px-2">
-        <div class="mt-8 rounded-xl border border-gray-200 bg-white p-8 max-sm:p-4">
+    <div class="container mt-8 px-[60px] max-lg:px-8">
             <!-- Question -->
-            <h1 class="mb-6 text-2xl font-bold text-navyBlue">
+            <h1>
                 {{ $poll->question }}
             </h1>
 
@@ -191,6 +190,5 @@
                     />
                 </x-shop::form>
             @endif
-        </div>
     </div>
 </x-shop::layouts>
