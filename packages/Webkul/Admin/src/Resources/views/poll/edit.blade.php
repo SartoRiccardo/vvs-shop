@@ -140,6 +140,9 @@
                         @endforeach
                     </x-admin::form.control-group>
                 </div>
+
+                @include('admin::poll.copy-fields', ['poll' => $poll])
+            </div>
             </div>
         </div>
     </x-admin::form>

@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Webkul\Admin\DataGrids\Poll\PollDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
+use Webkul\Poll\Models\Poll;
 use Webkul\Poll\Repositories\PollRepository;
 
 class PollController extends Controller
@@ -42,12 +43,7 @@ class PollController extends Controller
     {
         $this->validate(request(), $this->rules());
 
-        $poll = $this->pollRepository->create(request()->only([
-            'question',
-            'description',
-            'slug',
-            'status',
-        ]));
+        $poll = $this->pollRepository->create($this->pollData());
 
         $this->syncOptions($poll);
 
@@ -75,12 +71,7 @@ class PollController extends Controller
 
         $this->validate(request(), $this->rules($id));
 
-        $this->pollRepository->update(request()->only([
-            'question',
-            'description',
-            'slug',
-            'status',
-        ]), $id);
+        $this->pollRepository->update($this->pollData(), $id);
 
         $this->syncOptions($poll);
 
@@ -116,6 +107,17 @@ class PollController extends Controller
     }
 
     /**
+     * Persisted poll data: base fields + every copy column.
+     */
+    private function pollData(): array
+    {
+        return request()->only(array_merge(
+            ['question', 'description', 'slug', 'status'],
+            Poll::COPY_COLUMNS,
+        ));
+    }
+
+    /**
      * Validation rules.
      */
     private function rules(?int $id = null): array
@@ -135,6 +137,7 @@ class PollController extends Controller
                 },
             ],
             'options.*' => 'nullable|string|max:255',
+            ...collect(Poll::COPY_COLUMNS)->mapWithKeys(fn ($column) => [$column => 'nullable|string|max:1000'])->all(),
         ];
     }
 

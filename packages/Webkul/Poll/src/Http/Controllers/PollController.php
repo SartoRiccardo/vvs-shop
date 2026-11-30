@@ -98,7 +98,7 @@ class PollController extends Controller
 
         // ponytail: single in-flight code per email; per-IP throttle if abuse shows up
         if (Cache::has($cacheKey)) {
-            session()->flash('info', trans('poll::app.shop.poll.code-already-sent'));
+            session()->flash('info', $poll->copy('code_already_sent'));
 
             return redirect()->route('shop.poll.view', $slug);
         }
@@ -107,11 +107,11 @@ class PollController extends Controller
 
         Cache::put($cacheKey, $code, now()->addMinutes(15));
 
-        Mail::to($email)->send(new VerificationCode($code, $poll));
+        Mail::to($email)->send(new VerificationCode($code, $poll, $email));
 
         session([self::PENDING_EMAIL_KEY => $email]);
 
-        session()->flash('success', trans('poll::app.shop.poll.code-sent'));
+        session()->flash('success', $poll->copy('code_sent'));
 
         return redirect()->route('shop.poll.view', $slug);
     }
@@ -121,7 +121,7 @@ class PollController extends Controller
      */
     public function checkCode(string $slug)
     {
-        $this->findPoll($slug);
+        $poll = $this->findPoll($slug);
 
         $email = session(self::PENDING_EMAIL_KEY);
 
@@ -130,7 +130,7 @@ class PollController extends Controller
         $cached = Cache::get($cacheKey);
 
         if (! $email || ! $cached || ! hash_equals((string) $cached, (string) request()->input('code'))) {
-            session()->flash('error', trans('poll::app.shop.poll.code-invalid'));
+            session()->flash('error', $poll->copy('code_invalid'));
 
             return redirect()->route('shop.poll.view', $slug);
         }
@@ -141,7 +141,7 @@ class PollController extends Controller
 
         Cache::forget($cacheKey);
 
-        session()->flash('success', trans('poll::app.shop.poll.email-verified'));
+        session()->flash('success', $this->copyFor($poll, 'email_verified'));
 
         return redirect()->route('shop.poll.view', $slug);
     }
@@ -158,7 +158,7 @@ class PollController extends Controller
                 'required',
                 function ($attribute, $value, $fail) use ($poll) {
                     if ($poll->options->where('id', $value)->isEmpty()) {
-                        $fail(trans('poll::app.shop.poll.option-invalid'));
+                        $fail($poll->copy('option_invalid'));
                     }
                 },
             ],
@@ -167,13 +167,13 @@ class PollController extends Controller
         $email = session(self::VERIFIED_EMAIL_KEY);
 
         if (! $email) {
-            session()->flash('error', trans('poll::app.shop.poll.verify-first'));
+            session()->flash('error', $poll->copy('verify_first'));
 
             return redirect()->route('shop.poll.view', $slug);
         }
 
         if ($poll->votes()->where('email', $email)->exists()) {
-            session()->flash('error', trans('poll::app.shop.poll.already-voted'));
+            session()->flash('error', $poll->copy('already_voted'));
 
             return redirect()->route('shop.poll.view', $slug);
         }
@@ -206,7 +206,7 @@ class PollController extends Controller
             $this->subscribeIfNeeded($email);
         }
 
-        session()->flash('success', trans('poll::app.shop.poll.vote-registered'));
+        session()->flash('success', $poll->copy('vote_registered'));
 
         return redirect()->route('shop.poll.view', $slug);
     }
@@ -234,27 +234,38 @@ class PollController extends Controller
     {
         $slug = session()->pull('poll_oauth_poll');
 
+        $poll = $slug ? Poll::query()->where('slug', $slug)->where('status', 1)->first() : null;
+
         try {
             $providerUser = Socialite::driver($provider)
                 ->redirectUrl(route('shop.poll.oauth_callback', ['provider' => $provider]))
                 ->user();
         } catch (\Throwable $e) {
-            session()->flash('error', trans('poll::app.shop.poll.oauth-failed'));
+            session()->flash('error', $this->copyFor($poll, 'oauth_failed'));
 
             return redirect()->route('shop.poll.view', $slug ?? '');
         }
 
         if (! $email = $providerUser->getEmail()) {
-            session()->flash('error', trans('poll::app.shop.poll.oauth-no-email'));
+            session()->flash('error', $this->copyFor($poll, 'oauth_no_email'));
 
             return redirect()->route('shop.poll.view', $slug ?? '');
         }
 
         session([self::VERIFIED_EMAIL_KEY => strtolower($email)]);
 
-        session()->flash('success', trans('poll::app.shop.poll.email-verified'));
+        session()->flash('success', $this->copyFor($poll, 'email_verified'));
 
         return redirect()->route('shop.poll.view', $slug ?? '');
+    }
+
+    /**
+     * Poll copy with translation fallback when no poll is in scope.
+     */
+    private function copyFor(?Poll $poll, string $field): string
+    {
+        return $poll?->copy($field)
+            ?? trans('poll::app.shop.poll.'.(Poll::COPY_KEY_MAP[$field] ?? str_replace('_', '-', $field)));
     }
 
     /**

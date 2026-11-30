@@ -20,7 +20,7 @@
         @if ($voted)
             <!-- Results -->
             <p class="mb-4 text-base font-medium text-green-600">
-                @lang('poll::app.shop.poll.vote-registered')
+                {{ $poll->copy('vote_registered') }}
             </p>
 
             <div class="flex max-w-[720px] flex-col gap-5">
@@ -106,12 +106,12 @@
                 <div>
                     @if ($subscribed)
                         <p class="rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
-                            @lang('poll::app.shop.poll.newsletter-subscribed')
+                            {!! $poll->copy('newsletter_subscribed_note') !!}
                         </p>
                     @else
                         <fieldset>
                             <p class="mb-3 text-base font-medium text-gray-600">
-                                @lang('poll::app.shop.poll.newsletter-question')
+                                {{ $poll->copy('newsletter_question') }}
                             </p>
 
                             <div class="flex flex-col gap-3">
@@ -126,11 +126,11 @@
 
                                     <span>
                                         <span class="block text-base font-medium">
-                                            @lang('poll::app.shop.poll.newsletter-yes')
+                                            {{ $poll->copy('newsletter_yes') }}
                                         </span>
 
                                         <span class="mt-1 block text-sm text-gray-500">
-                                            @lang('poll::app.shop.poll.newsletter-yes-note')
+                                            {!! $poll->copy('newsletter_yes_note') !!}
                                         </span>
                                     </span>
                                 </label>
@@ -145,7 +145,7 @@
                                     />
 
                                     <span class="block text-base font-medium">
-                                        @lang('poll::app.shop.poll.newsletter-no')
+                                        {{ $poll->copy('newsletter_no') }}
                                     </span>
                                 </label>
                             </div>
@@ -156,7 +156,7 @@
                 <x-shop::button
                     id="poll-vote-submit"
                     button-type="submit"
-                    :title="trans('poll::app.shop.poll.submit-vote')"
+                    :title="$poll->copy('submit_label')"
                     button-class="primary-button w-full py-3"
                 />
             </x-shop::form>
@@ -204,7 +204,7 @@
         @elseif ($pendingEmail)
             <!-- Code entry -->
             <p class="mb-4 max-w-[560px] text-sm text-gray-600">
-                @lang('poll::app.shop.poll.code-sent-to', ['email' => $pendingEmail])
+                {!! str_replace(':email', $pendingEmail, $poll->copy('code_sent_to')) !!}
             </p>
 
             <x-shop::form
@@ -214,14 +214,14 @@
             >
                 <x-shop::form.control-group class="mb-4">
                     <x-shop::form.control-group.label>
-                        @lang('poll::app.shop.poll.verification-code')
+                        {{ $poll->copy('code_label') }}
                     </x-shop::form.control-group.label>
 
                     <x-shop::form.control-group.control
                         type="text"
                         name="code"
                         rules="required"
-                        :label="trans('poll::app.shop.poll.verification-code')"
+                        :label="$poll->copy('code_label')"
                         placeholder="123456"
                     />
 
@@ -230,7 +230,7 @@
 
                 <x-shop::button
                     button-type="submit"
-                    :title="trans('poll::app.shop.poll.verify-code')"
+                    :title="$poll->copy('verify_code_label')"
                     button-class="primary-button w-full py-3"
                 />
             </x-shop::form>
@@ -245,13 +245,13 @@
                 <input type="hidden" name="email" value="{{ $pendingEmail }}" />
 
                 <button type="submit" class="text-sm text-gray-400 underline">
-                    @lang('poll::app.shop.poll.resend-code')
+                    {{ $poll->copy('resend_code') }}
                 </button>
             </form>
         @else
             <!-- Email verification -->
             <p class="mb-4 max-w-[560px] text-sm text-gray-600">
-                @lang('poll::app.shop.poll.verify-intro')
+                {!! $poll->copy('verify_intro') !!}
             </p>
 
             @if (! empty($oauthProviders))
@@ -271,7 +271,7 @@
                 <div class="mb-6 flex max-w-[560px] items-center gap-4">
                     <div class="h-px flex-1 bg-gray-200"></div>
 
-                    <span class="text-sm text-gray-400">@lang('poll::app.shop.poll.or')</span>
+                    <span class="text-sm text-gray-400">{{ $poll->copy('divider_label') }}</span>
 
                     <div class="h-px flex-1 bg-gray-200"></div>
                 </div>
@@ -284,14 +284,14 @@
             >
                 <x-shop::form.control-group class="mb-4">
                     <x-shop::form.control-group.label>
-                        @lang('poll::app.shop.poll.email-label')
+                        {{ $poll->copy('email_label') }}
                     </x-shop::form.control-group.label>
 
                     <x-shop::form.control-group.control
                         type="email"
                         name="email"
                         rules="required|email"
-                        :label="trans('poll::app.shop.poll.email-label')"
+                        :label="$poll->copy('email_label')"
                     />
 
                     <x-shop::form.control-group.error control-name="email" />
@@ -299,7 +299,7 @@
 
                 <x-shop::button
                     button-type="submit"
-                    :title="trans('poll::app.shop.poll.send-code')"
+                    :title="$poll->copy('send_code_label')"
                     button-class="primary-button w-full py-3"
                 />
             </x-shop::form>

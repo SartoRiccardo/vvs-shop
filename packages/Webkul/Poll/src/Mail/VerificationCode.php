@@ -13,7 +13,7 @@ class VerificationCode extends Mailable
     /**
      * Create a mailable instance.
      */
-    public function __construct(public int $code, public Poll $poll) {}
+    public function __construct(public int $code, public Poll $poll, public string $email) {}
 
     /**
      * Get the message envelope.
@@ -22,9 +22,9 @@ class VerificationCode extends Mailable
     {
         return new Envelope(
             to: [
-                new Address(request()->input('email')),
+                new Address($this->email),
             ],
-            subject: trans('poll::app.shop.poll.verification-email.subject'),
+            subject: $this->poll->copy('email_subject'),
         );
     }
 
@@ -38,6 +38,8 @@ class VerificationCode extends Mailable
             with: [
                 'code' => $this->code,
                 'question' => $this->poll->question,
+                'intro' => str_replace(':question', $this->poll->question, $this->poll->copy('email_intro')),
+                'expires' => $this->poll->copy('email_expires'),
             ],
         );
     }

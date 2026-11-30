@@ -21,6 +21,82 @@ class Poll extends Model implements PollContract
         'description',
         'slug',
         'status',
+
+        'newsletter_question',
+        'newsletter_yes',
+        'newsletter_yes_note',
+        'newsletter_no',
+        'newsletter_subscribed_note',
+        'submit_label',
+        'vote_registered',
+        'already_voted',
+        'verify_first',
+        'option_invalid',
+        'verify_intro',
+        'divider_label',
+        'email_label',
+        'send_code_label',
+        'code_sent_to',
+        'code_sent',
+        'code_already_sent',
+        'code_invalid',
+        'email_verified',
+        'code_label',
+        'verify_code_label',
+        'resend_code',
+        'oauth_failed',
+        'oauth_no_email',
+        'email_subject',
+        'email_intro',
+        'email_expires',
+    ];
+
+    /**
+     * Per-poll copy columns (null falls back to package translations).
+     */
+    public const COPY_COLUMNS = [
+        'newsletter_question',
+        'newsletter_yes',
+        'newsletter_yes_note',
+        'newsletter_no',
+        'newsletter_subscribed_note',
+        'submit_label',
+        'vote_registered',
+        'already_voted',
+        'verify_first',
+        'option_invalid',
+        'verify_intro',
+        'divider_label',
+        'email_label',
+        'send_code_label',
+        'code_sent_to',
+        'code_sent',
+        'code_already_sent',
+        'code_invalid',
+        'email_verified',
+        'code_label',
+        'verify_code_label',
+        'resend_code',
+        'oauth_failed',
+        'oauth_no_email',
+        'email_subject',
+        'email_intro',
+        'email_expires',
+    ];
+
+    /**
+     * Copy columns whose translation key differs from the snake_case name.
+     */
+    public const COPY_KEY_MAP = [
+        'submit_label' => 'submit-vote',
+        'newsletter_subscribed_note' => 'newsletter-subscribed',
+        'code_label' => 'verification-code',
+        'verify_code_label' => 'verify-code',
+        'send_code_label' => 'send-code',
+        'divider_label' => 'or',
+        'email_subject' => 'verification-email.subject',
+        'email_intro' => 'verification-email.intro',
+        'email_expires' => 'verification-email.expires',
     ];
 
     /**
@@ -45,5 +121,17 @@ class Poll extends Model implements PollContract
     public function votes()
     {
         return $this->hasMany(PollVote::class);
+    }
+
+    /**
+     * Resolve a copy field: the poll's own value, or the package
+     * translation as default. Columns are snake_case, translation
+     * keys kebab-case.
+     */
+    public function copy(string $field): string
+    {
+        $key = self::COPY_KEY_MAP[$field] ?? str_replace('_', '-', $field);
+
+        return $this->{$field} ?? trans("poll::app.shop.poll.$key");
     }
 }

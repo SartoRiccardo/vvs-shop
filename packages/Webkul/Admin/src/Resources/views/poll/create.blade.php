@@ -132,6 +132,8 @@
                         <x-admin::form.control-group.error control-name="options.1" />
                     </x-admin::form.control-group>
                 </div>
+
+                @include('admin::poll.copy-fields', ['poll' => $poll ?? null])
             </div>
         </div>
     </x-admin::form>
