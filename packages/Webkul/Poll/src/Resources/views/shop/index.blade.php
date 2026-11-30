@@ -17,7 +17,7 @@
                     @lang('poll::app.shop.poll.vote-registered')
                 </p>
 
-                <div class="flex flex-col gap-4">
+                <div class="flex max-w-[560px] flex-col gap-4">
                     @foreach ($results as $option)
                         <div>
                             <div class="mb-1 flex justify-between text-sm text-gray-600">
@@ -38,7 +38,7 @@
                 </div>
             @elseif ($voterEmail)
                 <!-- Verified: vote form -->
-                <p class="mb-4 text-sm text-gray-600">
+                <p class="mb-4 max-w-[560px] text-sm text-gray-600">
                     @lang('poll::app.shop.poll.voting-as')
 
                     <span class="font-medium text-navyBlue">{{ $voterEmail }}</span>
@@ -55,9 +55,9 @@
                     :action="route('shop.poll.vote', $poll->slug)"
                     method="POST"
                 >
-                    <div class="mb-6 flex flex-col gap-3">
+                    <div class="mb-6 flex max-w-[560px] flex-col gap-3">
                         @foreach ($poll->options as $option)
-                            <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 px-4 py-3 text-base text-gray-600 transition-all hover:border-gray-400">
+                            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-gray-200 px-5 py-3.5 text-base text-gray-600 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
                                 <input
                                     type="radio"
                                     name="option_id"
@@ -88,12 +88,12 @@
                     <x-shop::button
                         button-type="submit"
                         :title="trans('poll::app.shop.poll.submit-vote')"
-                        button-class="w-full py-3"
+                        button-class="primary-button w-full py-3"
                     />
                 </x-shop::form>
             @elseif ($pendingEmail)
                 <!-- Code entry -->
-                <p class="mb-4 text-sm text-gray-600">
+                <p class="mb-4 max-w-[560px] text-sm text-gray-600">
                     @lang('poll::app.shop.poll.code-sent-to', ['email' => $pendingEmail])
                 </p>
 
@@ -120,7 +120,7 @@
                     <x-shop::button
                         button-type="submit"
                         :title="trans('poll::app.shop.poll.verify-code')"
-                        button-class="w-full py-3"
+                        button-class="primary-button w-full py-3"
                     />
                 </x-shop::form>
 
@@ -139,23 +139,25 @@
                 </form>
             @else
                 <!-- Email verification -->
-                <p class="mb-4 text-sm text-gray-600">
+                <p class="mb-4 max-w-[560px] text-sm text-gray-600">
                     @lang('poll::app.shop.poll.verify-intro')
                 </p>
 
                 @if (! empty($oauthProviders))
-                    <div class="mb-6 flex flex-col gap-3">
+                    <div class="mb-6 flex max-w-[560px] flex-col gap-3">
                         @foreach ($oauthProviders as $provider)
                             <a
                                 href="{{ route('shop.poll.oauth_redirect', ['provider' => $provider, 'slug' => $poll->slug]) }}"
                                 class="flex items-center justify-center gap-2 rounded-full border border-gray-200 py-3 text-base font-medium text-gray-800 transition-all hover:border-gray-400"
                             >
+                                @includeIf('social_login::icons.'.$provider)
+
                                 {{ ucfirst($provider) }}
                             </a>
                         @endforeach
                     </div>
 
-                    <div class="mb-6 flex items-center gap-4">
+                    <div class="mb-6 flex max-w-[560px] items-center gap-4">
                         <div class="h-px flex-1 bg-gray-200"></div>
 
                         <span class="text-sm text-gray-400">@lang('poll::app.shop.poll.or')</span>
@@ -167,6 +169,7 @@
                 <x-shop::form
                     :action="route('shop.poll.send_code', $poll->slug)"
                     method="POST"
+                    class="max-w-[560px]"
                 >
                     <x-shop::form.control-group class="mb-4">
                         <x-shop::form.control-group.label>
@@ -186,7 +189,7 @@
                     <x-shop::button
                         button-type="submit"
                         :title="trans('poll::app.shop.poll.send-code')"
-                        button-class="w-full py-3"
+                        button-class="primary-button w-full py-3"
                     />
                 </x-shop::form>
             @endif

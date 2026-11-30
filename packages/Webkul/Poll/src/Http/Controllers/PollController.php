@@ -290,6 +290,7 @@ class PollController extends Controller
     {
         return collect(['google', 'discord'])
             ->filter(fn ($provider) => core()->getConfigData("customer.settings.social_login.enable_{$provider}"))
+            ->filter(fn ($provider) => core()->getConfigData("customer.settings.social_login.{$provider}_client_id"))
             ->values()
             ->all();
     }
