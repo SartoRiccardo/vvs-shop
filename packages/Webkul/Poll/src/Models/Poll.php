@@ -18,6 +18,7 @@ class Poll extends Model implements PollContract
      */
     protected $fillable = [
         'question',
+        'description',
         'slug',
         'status',
     ];

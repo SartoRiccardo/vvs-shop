@@ -44,6 +44,7 @@ class PollController extends Controller
 
         $poll = $this->pollRepository->create(request()->only([
             'question',
+            'description',
             'slug',
             'status',
         ]));
@@ -76,6 +77,7 @@ class PollController extends Controller
 
         $this->pollRepository->update(request()->only([
             'question',
+            'description',
             'slug',
             'status',
         ]), $id);
@@ -120,6 +122,7 @@ class PollController extends Controller
     {
         return [
             'question' => 'required',
+            'description' => 'nullable|string|max:1000',
             'slug' => ['required', 'unique:polls,slug'.($id ? ",$id" : ''), 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
             'status' => 'sometimes|boolean',
             'options' => [

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Webkul\Core\Models\SubscribersList;
 use Webkul\Poll\Mail\VerificationCode;
 use Webkul\Poll\Models\Poll;
 use Webkul\Poll\Models\PollVote;
@@ -56,7 +57,7 @@ it('rejects a wrong verification code', function () {
     expect(session('poll_verified_email'))->toBeNull();
 });
 
-it('registers a vote with newsletter opt-in for a verified email', function () {
+it('registers a weighted vote when opting into the newsletter', function () {
     $poll = Poll::factory()->hasOptions(2)->create();
 
     $option = $poll->options->first();
@@ -65,10 +66,12 @@ it('registers a vote with newsletter opt-in for a verified email', function () {
 
     $this->post(route('shop.poll.vote', $poll->slug), [
         'option_id' => $option->id,
-        'subscribe_newsletter' => 1,
+        'newsletter_choice' => 'yes',
     ])->assertRedirect()->assertSessionHas('success');
 
     expect(PollVote::where('poll_id', $poll->id)->where('email', 'voter@example.com')->count())->toBe(1);
+
+    expect(PollVote::where('poll_id', $poll->id)->first()->weight)->toBe(2);
 
     $this->assertDatabaseHas('subscribers_list', [
         'email' => 'voter@example.com',
@@ -76,15 +79,49 @@ it('registers a vote with newsletter opt-in for a verified email', function () {
     ]);
 });
 
-it('does not subscribe when the checkbox is unchecked', function () {
+it('registers a normal vote when declining the newsletter', function () {
+    $poll = Poll::factory()->hasOptions(2)->create();
+
+    session(['poll_verified_email' => 'voter@example.com']);
+
+    $this->post(route('shop.poll.vote', $poll->slug), [
+        'option_id' => $poll->options->first()->id,
+        'newsletter_choice' => 'no',
+    ])->assertRedirect();
+
+    expect(PollVote::where('poll_id', $poll->id)->first()->weight)->toBe(1);
+
+    $this->assertDatabaseMissing('subscribers_list', ['email' => 'voter@example.com']);
+});
+
+it('requires an explicit newsletter choice', function () {
     $poll = Poll::factory()->hasOptions(2)->create();
 
     session(['poll_verified_email' => 'voter@example.com']);
 
     $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id])
-        ->assertRedirect();
+        ->assertRedirect()
+        ->assertSessionHasErrors();
 
-    $this->assertDatabaseMissing('subscribers_list', ['email' => 'voter@example.com']);
+    expect(PollVote::where('poll_id', $poll->id)->count())->toBe(0);
+});
+
+it('gives a double vote weight to newsletter subscribers without asking', function () {
+    $poll = Poll::factory()->hasOptions(2)->create();
+
+    SubscribersList::create([
+        'email' => 'sub@example.com',
+        'is_subscribed' => 1,
+        'channel_id' => core()->getCurrentChannel()->id,
+    ]);
+
+    session(['poll_verified_email' => 'sub@example.com']);
+
+    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id])
+        ->assertRedirect()
+        ->assertSessionHas('success');
+
+    expect(PollVote::where('poll_id', $poll->id)->first()->weight)->toBe(2);
 });
 
 it('rejects a second vote from the same email', function () {
@@ -92,11 +129,15 @@ it('rejects a second vote from the same email', function () {
 
     session(['poll_verified_email' => 'voter@example.com']);
 
-    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id]);
+    $this->post(route('shop.poll.vote', $poll->slug), [
+        'option_id' => $poll->options->first()->id,
+        'newsletter_choice' => 'no',
+    ]);
 
-    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->last()->id])
-        ->assertRedirect()
-        ->assertSessionHas('error');
+    $this->post(route('shop.poll.vote', $poll->slug), [
+        'option_id' => $poll->options->last()->id,
+        'newsletter_choice' => 'no',
+    ])->assertRedirect()->assertSessionHas('error');
 
     expect(PollVote::where('poll_id', $poll->id)->count())->toBe(1);
 });
@@ -104,9 +145,10 @@ it('rejects a second vote from the same email', function () {
 it('rejects a vote without a verified email', function () {
     $poll = Poll::factory()->hasOptions(2)->create();
 
-    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id])
-        ->assertRedirect()
-        ->assertSessionHas('error');
+    $this->post(route('shop.poll.vote', $poll->slug), [
+        'option_id' => $poll->options->first()->id,
+        'newsletter_choice' => 'no',
+    ])->assertRedirect()->assertSessionHas('error');
 
     expect(PollVote::where('poll_id', $poll->id)->count())->toBe(0);
 });
@@ -118,9 +160,10 @@ it('rejects an option from another poll', function () {
 
     session(['poll_verified_email' => 'voter@example.com']);
 
-    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $otherOption->id])
-        ->assertRedirect()
-        ->assertSessionHasErrors();
+    $this->post(route('shop.poll.vote', $poll->slug), [
+        'option_id' => $otherOption->id,
+        'newsletter_choice' => 'no',
+    ])->assertRedirect()->assertSessionHasErrors();
 
     expect(PollVote::where('poll_id', $poll->id)->count())->toBe(0);
 });

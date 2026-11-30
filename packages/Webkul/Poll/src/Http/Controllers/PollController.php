@@ -57,13 +57,15 @@ class PollController extends Controller
         $results = null;
 
         if ($voted) {
-            $votes = $poll->options->sum(fn ($option) => $option->votes->count());
+            // Newsletter subscribers' votes count twice (weight snapshot on the vote row).
+            $total = $poll->options->sum(fn ($option) => $option->votes->sum('weight'));
 
             $results = $poll->options->map(fn ($option) => (object) [
                 'label' => $option->label,
-                'votes' => $option->votes->count(),
-                'percentage' => $votes
-                    ? round($option->votes->count() * 100 / $votes)
+                'image' => $option->image,
+                'votes' => $option->votes->sum('weight'),
+                'percentage' => $total
+                    ? round($option->votes->sum('weight') * 100 / $total)
                     : 0,
             ]);
         }
@@ -176,15 +178,33 @@ class PollController extends Controller
             return redirect()->route('shop.poll.view', $slug);
         }
 
+        // Newsletter subscribers' votes count twice. Already-subscribed voters
+        // get the weight automatically; everyone else must opt in explicitly.
+        $alreadySubscribed = (bool) $this->subscribersListRepository->findOneWhere([
+            'email' => $email,
+            'is_subscribed' => 1,
+        ]);
+
+        if ($alreadySubscribed) {
+            $weight = 2;
+        } else {
+            $this->validate(request(), ['newsletter_choice' => ['required', 'in:yes,no']]);
+
+            $weight = request()->input('newsletter_choice') === 'yes' ? 2 : 1;
+        }
+
         $this->pollVoteRepository->create([
             'poll_id' => $poll->id,
             'poll_option_id' => request()->input('option_id'),
             'email' => $email,
             'customer_id' => auth()->guard('customer')->id(),
             'channel_id' => core()->getCurrentChannel()->id,
+            'weight' => $weight,
         ]);
 
-        $this->subscribeIfNeeded($email);
+        if ($weight === 2) {
+            $this->subscribeIfNeeded($email);
+        }
 
         session()->flash('success', trans('poll::app.shop.poll.vote-registered'));
 
@@ -238,14 +258,10 @@ class PollController extends Controller
     }
 
     /**
-     * Add the email to the newsletter list if opted in and not already subscribed.
+     * Add the email to the newsletter list if not already subscribed.
      */
     private function subscribeIfNeeded(string $email): void
     {
-        if (! request()->boolean('subscribe_newsletter')) {
-            return;
-        }
-
         if ($this->subscribersListRepository->findOneWhere(['email' => $email, 'is_subscribed' => 1])) {
             return;
         }

@@ -21,6 +21,7 @@ class PollVote extends Model implements PollVoteContract
         'email',
         'customer_id',
         'channel_id',
+        'weight',
     ];
 
     /**

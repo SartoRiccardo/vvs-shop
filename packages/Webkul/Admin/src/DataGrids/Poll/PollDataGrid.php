@@ -19,7 +19,7 @@ class PollDataGrid extends DataGrid
                 'polls.question',
                 'polls.slug',
                 'polls.status',
-                DB::raw('(SELECT COUNT(*) FROM poll_votes WHERE poll_votes.poll_id = polls.id) as votes'),
+                DB::raw('(SELECT COALESCE(SUM(weight), 0) FROM poll_votes WHERE poll_votes.poll_id = polls.id) as votes'),
             );
     }
 

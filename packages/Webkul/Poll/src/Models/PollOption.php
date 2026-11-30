@@ -21,6 +21,7 @@ class PollOption extends Model implements PollOptionContract
     protected $fillable = [
         'poll_id',
         'label',
+        'image',
         'sort_order',
     ];
 

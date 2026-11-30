@@ -11,17 +11,33 @@
                 {{ $poll->question }}
             </h1>
 
+            @if ($poll->description)
+                <div class="mb-6 max-w-[560px] text-base text-gray-600">
+                    {!! $poll->description !!}
+                </div>
+            @endif
+
             @if ($voted)
                 <!-- Results -->
                 <p class="mb-4 text-base font-medium text-green-600">
                     @lang('poll::app.shop.poll.vote-registered')
                 </p>
 
-                <div class="flex max-w-[560px] flex-col gap-4">
+                <div class="flex max-w-[560px] flex-col gap-5">
                     @foreach ($results as $option)
                         <div>
-                            <div class="mb-1 flex justify-between text-sm text-gray-600">
-                                <span>{{ $option->label }}</span>
+                            <div class="mb-1 flex items-center justify-between text-sm text-gray-600">
+                                <span class="flex items-center gap-2">
+                                    @if ($option->image)
+                                        <img
+                                            src="{{ asset('storage/'.$option->image) }}"
+                                            class="h-8 w-8 rounded-lg object-cover"
+                                            alt=""
+                                        />
+                                    @endif
+
+                                    {{ $option->label }}
+                                </span>
 
                                 <span>{{ $option->percentage }}% ({{ $option->votes }})</span>
                             </div>
@@ -55,40 +71,88 @@
                     :action="route('shop.poll.vote', $poll->slug)"
                     method="POST"
                 >
-                    <div class="mb-6 flex max-w-[560px] flex-col gap-3">
+                    <!-- Option cards -->
+                    <div class="mb-6 grid max-w-[560px] gap-4 {{ $poll->options->firstWhere('image') ? 'grid-cols-2' : 'grid-cols-1' }}">
                         @foreach ($poll->options as $option)
-                            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-gray-200 px-5 py-3.5 text-base text-gray-600 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                            <label class="cursor-pointer rounded-xl border-2 border-gray-200 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
                                 <input
                                     type="radio"
                                     name="option_id"
                                     value="{{ $option->id }}"
-                                    class="text-navyBlue focus:ring-navyBlue"
+                                    class="sr-only"
                                     required
                                 />
 
-                                {{ $option->label }}
+                                <span class="block p-3">
+                                    @if ($option->image)
+                                        <img
+                                            src="{{ asset('storage/'.$option->image) }}"
+                                            class="aspect-square w-full rounded-lg object-cover"
+                                            alt="{{ $option->label }}"
+                                        />
+                                    @endif
+
+                                    <span class="mt-2 block text-center text-base font-medium {{ $option->image ? '' : 'py-3 px-2' }}">
+                                        {{ $option->label }}
+                                    </span>
+                                </span>
                             </label>
                         @endforeach
                     </div>
 
-                    @if (! $subscribed)
-                        <!-- Newsletter opt-in -->
-                        <label class="mb-6 flex cursor-pointer items-start gap-3 text-sm text-gray-600">
-                            <input
-                                type="checkbox"
-                                name="subscribe_newsletter"
-                                value="1"
-                                class="mt-1 text-navyBlue focus:ring-navyBlue"
-                            />
+                    <!-- Newsletter -->
+                    @if ($subscribed)
+                        <p class="mb-6 max-w-[560px] rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
+                            @lang('poll::app.shop.poll.newsletter-subscribed')
+                        </p>
+                    @else
+                        <fieldset class="mb-6 max-w-[560px]">
+                            <p class="mb-3 text-base font-medium text-gray-600">
+                                @lang('poll::app.shop.poll.newsletter-question')
+                            </p>
 
-                            @lang('poll::app.shop.poll.newsletter-checkbox')
-                        </label>
+                            <div class="flex flex-col gap-3">
+                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                                    <input
+                                        type="radio"
+                                        name="newsletter_choice"
+                                        value="yes"
+                                        class="mt-1 h-4 w-4 shrink-0 accent-navyBlue"
+                                        required
+                                    />
+
+                                    <span>
+                                        <span class="block text-base font-medium">
+                                            @lang('poll::app.shop.poll.newsletter-yes')
+                                        </span>
+
+                                        <span class="mt-1 block text-sm text-gray-500">
+                                            @lang('poll::app.shop.poll.newsletter-yes-note')
+                                        </span>
+                                    </span>
+                                </label>
+
+                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                                    <input
+                                        type="radio"
+                                        name="newsletter_choice"
+                                        value="no"
+                                        class="mt-1 h-4 w-4 shrink-0 accent-navyBlue"
+                                        required
+                                    />
+
+                                    <span class="block text-base font-medium">
+                                        @lang('poll::app.shop.poll.newsletter-no')
+                                    </span>
+                                </label>
+                            </div>
+                        </fieldset>
                     @endif
 
                     <x-shop::button
                         button-type="submit"
                         :title="trans('poll::app.shop.poll.submit-vote')"
-                        button-class="primary-button w-full py-3"
+                        button-class="primary-button w-full max-w-[560px] py-3"
                     />
                 </x-shop::form>
             @elseif ($pendingEmail)

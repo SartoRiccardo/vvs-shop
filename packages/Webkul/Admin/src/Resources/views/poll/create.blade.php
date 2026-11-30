@@ -52,6 +52,22 @@
                     </x-admin::form.control-group>
 
                     <x-admin::form.control-group>
+                        <x-admin::form.control-group.label>
+                            @lang('poll::app.admin.polls.description')
+                        </x-admin::form.control-group.label>
+
+                        <x-admin::form.control-group.control
+                            type="textarea"
+                            name="description"
+                            :rows="3"
+                            :value="old('description')"
+                            :label="trans('poll::app.admin.polls.description')"
+                        />
+
+                        <x-admin::form.control-group.error control-name="description" />
+                    </x-admin::form.control-group>
+
+                    <x-admin::form.control-group>
                         <x-admin::form.control-group.label class="required">
                             @lang('poll::app.admin.polls.slug')
                         </x-admin::form.control-group.label>
