@@ -68,6 +68,7 @@
                 </p>
 
                 <x-shop::form
+                    id="poll-vote-form"
                     :action="route('shop.poll.vote', $poll->slug)"
                     method="POST"
                 >
@@ -155,6 +156,42 @@
                         button-class="primary-button w-full max-w-[560px] py-3"
                     />
                 </x-shop::form>
+
+                @pushOnce('scripts')
+                    <!-- Submit stays disabled until every radio group has a pick. -->
+                    <script type="module">
+                        document.addEventListener('DOMContentLoaded', () => {
+                            const form = document.getElementById('poll-vote-form');
+
+                            if (! form) {
+                                return;
+                            }
+
+                            const button = form.querySelector('button');
+
+                            const groups = [...new Set(
+                                [...form.querySelectorAll('input[type="radio"]')].map((input) => input.name)
+                            )];
+
+                            const update = () => {
+                                const answered = groups.every(
+                                    (name) => form.querySelector(`input[name="${name}"]:checked`)
+                                );
+
+                                button.disabled = ! answered;
+
+                                button.classList.toggle('opacity-50', ! answered);
+                                button.classList.toggle('cursor-not-allowed', ! answered);
+                            };
+
+                            form.querySelectorAll('input[type="radio"]').forEach((input) => {
+                                input.addEventListener('change', update);
+                            });
+
+                            update();
+                        });
+                    </script>
+                @endPushOnce
             @elseif ($pendingEmail)
                 <!-- Code entry -->
                 <p class="mb-4 max-w-[560px] text-sm text-gray-600">
