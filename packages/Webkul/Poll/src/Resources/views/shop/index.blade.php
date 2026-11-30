@@ -12,7 +12,7 @@
         </h1>
 
         @if ($poll->description)
-            <div class="mb-6 max-w-[720px] text-base text-gray-600">
+            <div class="mb-6 max-w-[820px] text-base text-gray-600">
                 {!! $poll->description !!}
             </div>
         @endif
