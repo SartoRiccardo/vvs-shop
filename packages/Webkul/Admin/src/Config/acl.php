@@ -1194,4 +1194,34 @@ return [
         'route' => 'admin.media.index',
         'sort' => 13,
     ],
+
+    /*
+     |--------------------------------------------------------------------------
+     | Polls
+     |--------------------------------------------------------------------------
+     |
+     | All ACLs related to the polls will be placed here.
+     |
+     */
+    [
+        'key' => 'polls',
+        'name' => 'poll::app.admin.acl.polls',
+        'route' => 'admin.polls.index',
+        'sort' => 14,
+    ], [
+        'key' => 'polls.create',
+        'name' => 'admin::app.acl.create',
+        'route' => ['admin.polls.create', 'admin.polls.store'],
+        'sort' => 1,
+    ], [
+        'key' => 'polls.edit',
+        'name' => 'admin::app.acl.edit',
+        'route' => ['admin.polls.edit', 'admin.polls.update'],
+        'sort' => 2,
+    ], [
+        'key' => 'polls.delete',
+        'name' => 'admin::app.acl.delete',
+        'route' => ['admin.polls.delete', 'admin.polls.mass_delete'],
+        'sort' => 3,
+    ],
 ];

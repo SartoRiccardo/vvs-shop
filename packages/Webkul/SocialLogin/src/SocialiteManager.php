@@ -10,6 +10,7 @@ use Laravel\Socialite\Two\GithubProvider;
 use Laravel\Socialite\Two\GoogleProvider;
 use Laravel\Socialite\Two\LinkedInOpenIdProvider;
 use League\OAuth1\Client\Server\Twitter as TwitterServer;
+use Webkul\SocialLogin\Socialite\DiscordProvider;
 
 class SocialiteManager extends BaseSocialiteManager
 {
@@ -149,6 +150,33 @@ class SocialiteManager extends BaseSocialiteManager
 
         return new TwitterProvider(
             $this->container->make('request'), new TwitterServer($this->formatConfig($config))
+        );
+    }
+
+    /**
+     * Create an instance of the specified driver.
+     *
+     * @return AbstractProvider
+     */
+    protected function createDiscordDriver()
+    {
+        $clientId = core()->getConfigData('customer.settings.social_login.discord_client_id');
+        $clientSecret = core()->getConfigData('customer.settings.social_login.discord_client_secret');
+        $callbackUrl = core()->getConfigData('customer.settings.social_login.discord_callback_url')
+            ?: route('customer.social-login.callback', ['provider' => 'discord']);
+
+        if ($clientId || $clientSecret || $callbackUrl) {
+            $config = [
+                'client_id' => $clientId,
+                'client_secret' => $clientSecret,
+                'redirect' => $callbackUrl,
+            ];
+        } else {
+            $config = $this->config->get('services.discord');
+        }
+
+        return $this->buildProvider(
+            DiscordProvider::class, $config
         );
     }
 }

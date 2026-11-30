@@ -10,6 +10,7 @@ use Webkul\Installer\Tests\InstallerTestCase;
 use Webkul\Payment\Tests\PaymentTestCase;
 use Webkul\PayU\Tests\PayUTestCase;
 use Webkul\Razorpay\Tests\RazorpayTestCase;
+use Webkul\Poll\Tests\PollTestCase;
 use Webkul\Shop\Tests\ShopTestCase;
 use Webkul\Stripe\Tests\StripeTestCase;
 
@@ -34,6 +35,7 @@ uses(InstallerTestCase::class)->in('../packages/Webkul/Installer/tests');
 uses(PaymentTestCase::class)->in('../packages/Webkul/Payment/tests');
 uses(PayUTestCase::class)->in('../packages/Webkul/PayU/tests');
 uses(RazorpayTestCase::class)->in('../packages/Webkul/Razorpay/tests');
+uses(PollTestCase::class)->in('../packages/Webkul/Poll/tests');
 uses(ShopTestCase::class)->in('../packages/Webkul/Shop/tests');
 uses(StripeTestCase::class)->in('../packages/Webkul/Stripe/tests');
 uses(PosteShippingTestCase::class)->in('../packages/Webkul/PosteShipping/tests');

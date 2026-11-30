@@ -1,0 +1,126 @@
+<?php
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use Webkul\Poll\Mail\VerificationCode;
+use Webkul\Poll\Models\Poll;
+use Webkul\Poll\Models\PollVote;
+
+it('shows the poll page with the email verification step', function () {
+    $poll = Poll::factory()->hasOptions(3)->create(['status' => 1]);
+
+    $this->get(route('shop.poll.view', $poll->slug))
+        ->assertOk()
+        ->assertSee($poll->question)
+        ->assertSee(trans('poll::app.shop.poll.verify-intro'));
+});
+
+it('returns 404 for a disabled poll', function () {
+    $poll = Poll::factory()->hasOptions(2)->create(['status' => 0]);
+
+    $this->get(route('shop.poll.view', $poll->slug))->assertNotFound();
+});
+
+it('sends a verification code and verifies the email with it', function () {
+    Mail::fake();
+
+    $poll = Poll::factory()->hasOptions(2)->create();
+
+    $this->post(route('shop.poll.send_code', $poll->slug), ['email' => 'voter@example.com'])
+        ->assertRedirect()
+        ->assertSessionHas('success');
+
+    Mail::assertQueued(VerificationCode::class, fn ($mail) => $mail->poll->is($poll));
+
+    $code = Cache::get('poll_verification_code_'.md5('voter@example.com'));
+
+    $this->assertNotNull($code);
+
+    $this->post(route('shop.poll.check_code', $poll->slug), ['code' => $code])
+        ->assertRedirect();
+
+    expect(session('poll_verified_email'))->toBe('voter@example.com');
+});
+
+it('rejects a wrong verification code', function () {
+    Mail::fake();
+
+    $poll = Poll::factory()->hasOptions(2)->create();
+
+    $this->post(route('shop.poll.send_code', $poll->slug), ['email' => 'voter@example.com']);
+
+    $this->post(route('shop.poll.check_code', $poll->slug), ['code' => '000000'])
+        ->assertRedirect()
+        ->assertSessionHas('error');
+
+    expect(session('poll_verified_email'))->toBeNull();
+});
+
+it('registers a vote with newsletter opt-in for a verified email', function () {
+    $poll = Poll::factory()->hasOptions(2)->create();
+
+    $option = $poll->options->first();
+
+    session(['poll_verified_email' => 'voter@example.com']);
+
+    $this->post(route('shop.poll.vote', $poll->slug), [
+        'option_id' => $option->id,
+        'subscribe_newsletter' => 1,
+    ])->assertRedirect()->assertSessionHas('success');
+
+    expect(PollVote::where('poll_id', $poll->id)->where('email', 'voter@example.com')->count())->toBe(1);
+
+    $this->assertDatabaseHas('subscribers_list', [
+        'email' => 'voter@example.com',
+        'is_subscribed' => 1,
+    ]);
+});
+
+it('does not subscribe when the checkbox is unchecked', function () {
+    $poll = Poll::factory()->hasOptions(2)->create();
+
+    session(['poll_verified_email' => 'voter@example.com']);
+
+    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id])
+        ->assertRedirect();
+
+    $this->assertDatabaseMissing('subscribers_list', ['email' => 'voter@example.com']);
+});
+
+it('rejects a second vote from the same email', function () {
+    $poll = Poll::factory()->hasOptions(2)->create();
+
+    session(['poll_verified_email' => 'voter@example.com']);
+
+    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id]);
+
+    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->last()->id])
+        ->assertRedirect()
+        ->assertSessionHas('error');
+
+    expect(PollVote::where('poll_id', $poll->id)->count())->toBe(1);
+});
+
+it('rejects a vote without a verified email', function () {
+    $poll = Poll::factory()->hasOptions(2)->create();
+
+    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id])
+        ->assertRedirect()
+        ->assertSessionHas('error');
+
+    expect(PollVote::where('poll_id', $poll->id)->count())->toBe(0);
+});
+
+it('rejects an option from another poll', function () {
+    $poll = Poll::factory()->hasOptions(2)->create();
+
+    $otherOption = Poll::factory()->hasOptions(1)->create()->options->first();
+
+    session(['poll_verified_email' => 'voter@example.com']);
+
+    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $otherOption->id])
+        ->assertRedirect()
+        ->assertSessionHasErrors();
+
+    expect(PollVote::where('poll_id', $poll->id)->count())->toBe(0);
+});

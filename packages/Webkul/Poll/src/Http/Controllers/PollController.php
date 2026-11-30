@@ -1,0 +1,289 @@
+<?php
+
+namespace Webkul\Poll\Http\Controllers;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use Laravel\Socialite\Facades\Socialite;
+use Webkul\Core\Repositories\SubscribersListRepository;
+use Webkul\Poll\Mail\VerificationCode;
+use Webkul\Poll\Models\Poll;
+use Webkul\Poll\Repositories\PollVoteRepository;
+use Webkul\Shop\Http\Controllers\Controller;
+
+class PollController extends Controller
+{
+    /**
+     * Session keys.
+     */
+    public const VERIFIED_EMAIL_KEY = 'poll_verified_email';
+
+    public const PENDING_EMAIL_KEY = 'poll_pending_email';
+
+    /**
+     * Create a controller instance.
+     */
+    public function __construct(
+        protected SubscribersListRepository $subscribersListRepository,
+        protected PollVoteRepository $pollVoteRepository
+    ) {}
+
+    /**
+     * Show the poll page.
+     */
+    public function view(string $slug)
+    {
+        if (request()->boolean('forget')) {
+            session()->forget([self::VERIFIED_EMAIL_KEY, self::PENDING_EMAIL_KEY]);
+
+            return redirect()->route('shop.poll.view', $slug);
+        }
+
+        $poll = $this->findPoll($slug);
+
+        $voterEmail = session(self::VERIFIED_EMAIL_KEY);
+
+        $voted = $voterEmail
+            ? $poll->votes()->where('email', $voterEmail)->exists()
+            : false;
+
+        $results = null;
+
+        if ($voted) {
+            $votes = $poll->options->sum(fn ($option) => $option->votes->count());
+
+            $results = $poll->options->map(fn ($option) => (object) [
+                'label' => $option->label,
+                'votes' => $option->votes->count(),
+                'percentage' => $votes
+                    ? round($option->votes->count() * 100 / $votes)
+                    : 0,
+            ]);
+        }
+
+        return view('poll::shop.index', [
+            'poll' => $poll,
+            'voterEmail' => $voterEmail,
+            'voted' => $voted,
+            'results' => $results,
+            'pendingEmail' => session(self::PENDING_EMAIL_KEY),
+            'subscribed' => $voterEmail
+                ? (bool) $this->subscribersListRepository->findOneWhere(['email' => $voterEmail, 'is_subscribed' => 1])
+                : false,
+            'oauthProviders' => $this->enabledOauthProviders(),
+        ]);
+    }
+
+    /**
+     * Send a verification code to the given email.
+     */
+    public function sendCode(string $slug)
+    {
+        $poll = $this->findPoll($slug);
+
+        $this->validate(request(), ['email' => 'required|email']);
+
+        $email = strtolower(request()->input('email'));
+
+        $cacheKey = 'poll_verification_code_'.md5($email);
+
+        // ponytail: single in-flight code per email; per-IP throttle if abuse shows up
+        if (Cache::has($cacheKey)) {
+            session()->flash('info', trans('poll::app.shop.poll.code-already-sent'));
+
+            return redirect()->route('shop.poll.view', $slug);
+        }
+
+        $code = random_int(100000, 999999);
+
+        Cache::put($cacheKey, $code, now()->addMinutes(15));
+
+        Mail::to($email)->send(new VerificationCode($code, $poll));
+
+        session([self::PENDING_EMAIL_KEY => $email]);
+
+        session()->flash('success', trans('poll::app.shop.poll.code-sent'));
+
+        return redirect()->route('shop.poll.view', $slug);
+    }
+
+    /**
+     * Verify the submitted code and mark the email as verified.
+     */
+    public function checkCode(string $slug)
+    {
+        $this->findPoll($slug);
+
+        $email = session(self::PENDING_EMAIL_KEY);
+
+        $cacheKey = 'poll_verification_code_'.md5($email ?? '');
+
+        $cached = Cache::get($cacheKey);
+
+        if (! $email || ! $cached || ! hash_equals((string) $cached, (string) request()->input('code'))) {
+            session()->flash('error', trans('poll::app.shop.poll.code-invalid'));
+
+            return redirect()->route('shop.poll.view', $slug);
+        }
+
+        session([self::VERIFIED_EMAIL_KEY => $email]);
+
+        session()->forget(self::PENDING_EMAIL_KEY);
+
+        Cache::forget($cacheKey);
+
+        session()->flash('success', trans('poll::app.shop.poll.email-verified'));
+
+        return redirect()->route('shop.poll.view', $slug);
+    }
+
+    /**
+     * Register the vote.
+     */
+    public function vote(string $slug)
+    {
+        $poll = $this->findPoll($slug);
+
+        $this->validate(request(), [
+            'option_id' => [
+                'required',
+                function ($attribute, $value, $fail) use ($poll) {
+                    if ($poll->options->where('id', $value)->isEmpty()) {
+                        $fail(trans('poll::app.shop.poll.option-invalid'));
+                    }
+                },
+            ],
+        ]);
+
+        $email = session(self::VERIFIED_EMAIL_KEY);
+
+        if (! $email) {
+            session()->flash('error', trans('poll::app.shop.poll.verify-first'));
+
+            return redirect()->route('shop.poll.view', $slug);
+        }
+
+        if ($poll->votes()->where('email', $email)->exists()) {
+            session()->flash('error', trans('poll::app.shop.poll.already-voted'));
+
+            return redirect()->route('shop.poll.view', $slug);
+        }
+
+        $this->pollVoteRepository->create([
+            'poll_id' => $poll->id,
+            'poll_option_id' => request()->input('option_id'),
+            'email' => $email,
+            'customer_id' => auth()->guard('customer')->id(),
+            'channel_id' => core()->getCurrentChannel()->id,
+        ]);
+
+        $this->subscribeIfNeeded($email);
+
+        session()->flash('success', trans('poll::app.shop.poll.vote-registered'));
+
+        return redirect()->route('shop.poll.view', $slug);
+    }
+
+    /**
+     * Redirect to the OAuth provider.
+     */
+    public function oauthRedirect(string $provider, string $slug)
+    {
+        if (! in_array($provider, $this->enabledOauthProviders())) {
+            abort(404);
+        }
+
+        session(['poll_oauth_poll' => $slug]);
+
+        return Socialite::driver($provider)
+            ->redirectUrl(route('shop.poll.oauth_callback', ['provider' => $provider]))
+            ->redirect();
+    }
+
+    /**
+     * Handle the OAuth callback and verify the returned email.
+     */
+    public function oauthCallback(string $provider)
+    {
+        $slug = session()->pull('poll_oauth_poll');
+
+        try {
+            $providerUser = Socialite::driver($provider)
+                ->redirectUrl(route('shop.poll.oauth_callback', ['provider' => $provider]))
+                ->user();
+        } catch (\Throwable $e) {
+            session()->flash('error', trans('poll::app.shop.poll.oauth-failed'));
+
+            return redirect()->route('shop.poll.view', $slug ?? '');
+        }
+
+        if (! $email = $providerUser->getEmail()) {
+            session()->flash('error', trans('poll::app.shop.poll.oauth-no-email'));
+
+            return redirect()->route('shop.poll.view', $slug ?? '');
+        }
+
+        session([self::VERIFIED_EMAIL_KEY => strtolower($email)]);
+
+        session()->flash('success', trans('poll::app.shop.poll.email-verified'));
+
+        return redirect()->route('shop.poll.view', $slug ?? '');
+    }
+
+    /**
+     * Add the email to the newsletter list if opted in and not already subscribed.
+     */
+    private function subscribeIfNeeded(string $email): void
+    {
+        if (! request()->boolean('subscribe_newsletter')) {
+            return;
+        }
+
+        if ($this->subscribersListRepository->findOneWhere(['email' => $email, 'is_subscribed' => 1])) {
+            return;
+        }
+
+        $subscriber = $this->subscribersListRepository->findOneByField('email', $email);
+
+        if ($subscriber) {
+            $this->subscribersListRepository->update([
+                'is_subscribed' => 1,
+                'token' => uniqid(),
+            ], $subscriber->id);
+        } else {
+            $this->subscribersListRepository->create([
+                'email' => $email,
+                'is_subscribed' => 1,
+                'token' => uniqid(),
+                'customer_id' => auth()->guard('customer')->id(),
+                'channel_id' => core()->getCurrentChannel()->id,
+            ]);
+        }
+
+        if ($customer = auth()->guard('customer')->user()) {
+            $customer->update(['subscribed_to_news_letter' => 1]);
+        }
+    }
+
+    /**
+     * Find an active poll or fail.
+     */
+    private function findPoll(string $slug): Poll
+    {
+        return Poll::query()
+            ->where('slug', $slug)
+            ->where('status', 1)
+            ->firstOrFail();
+    }
+
+    /**
+     * OAuth providers enabled in the admin configuration.
+     */
+    private function enabledOauthProviders(): array
+    {
+        return collect(['google', 'discord'])
+            ->filter(fn ($provider) => core()->getConfigData("customer.settings.social_login.enable_{$provider}"))
+            ->values()
+            ->all();
+    }
+}

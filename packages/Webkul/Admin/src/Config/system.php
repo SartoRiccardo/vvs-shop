@@ -1846,6 +1846,32 @@ return [
                 'default' => config('app.url').'/customer/social-login/google/callback',
                 'placeholder' => config('app.url').'/customer/social-login/google/callback',
             ], [
+                'name' => 'enable_discord',
+                'title' => 'poll::app.admin.configuration.discord.enable-discord',
+                'type' => 'boolean',
+                'channel_based' => true,
+            ], [
+                'name' => 'discord_client_id',
+                'title' => 'poll::app.admin.configuration.discord.client-id.title',
+                'info' => 'poll::app.admin.configuration.discord.client-id.title-info',
+                'type' => 'text',
+                'depends' => 'enable_discord:1',
+            ], [
+                'name' => 'discord_client_secret',
+                'title' => 'poll::app.admin.configuration.discord.client-secret.title',
+                'info' => 'poll::app.admin.configuration.discord.client-secret.title-info',
+                'type' => 'text',
+                'depends' => 'enable_discord:1',
+            ], [
+                'name' => 'discord_callback_url',
+                'title' => 'poll::app.admin.configuration.discord.redirect.title',
+                'info' => 'poll::app.admin.configuration.discord.redirect.title-info',
+                'type' => 'text',
+                'validation' => 'url',
+                'depends' => 'enable_discord:1',
+                'default' => config('app.url').'/customer/social-login/discord/callback',
+                'placeholder' => config('app.url').'/customer/social-login/discord/callback',
+            ], [
                 'name' => 'enable_linkedin-openid',
                 'title' => 'admin::app.configuration.index.customer.settings.social-login.linkedin.enable-linkedin',
                 'type' => 'boolean',
