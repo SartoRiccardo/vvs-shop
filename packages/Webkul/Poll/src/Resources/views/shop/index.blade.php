@@ -5,109 +5,111 @@
         {{ $poll->question }}
     </x-slot>
 
-    <div class="container mx-auto mt-8 max-w-[620px] px-[60px] max-lg:px-8">
-            <!-- Question -->
-            <h1>
-                {{ $poll->question }}
-            </h1>
+    <div class="container mt-8 px-[60px] max-lg:px-8">
+        <!-- Question -->
+        <h1>
+            {{ $poll->question }}
+        </h1>
 
-            @if ($poll->description)
-                <div class="mb-6 text-base text-gray-600">
-                    {!! $poll->description !!}
-                </div>
-            @endif
+        @if ($poll->description)
+            <div class="mb-6 max-w-[720px] text-base text-gray-600">
+                {!! $poll->description !!}
+            </div>
+        @endif
 
-            @if ($voted)
-                <!-- Results -->
-                <p class="mb-4 text-base font-medium text-green-600">
-                    @lang('poll::app.shop.poll.vote-registered')
-                </p>
+        @if ($voted)
+            <!-- Results -->
+            <p class="mb-4 text-base font-medium text-green-600">
+                @lang('poll::app.shop.poll.vote-registered')
+            </p>
 
-                <div class="flex flex-col gap-5">
-                    @foreach ($results as $option)
-                        <div>
-                            <div class="mb-1 flex items-center justify-between text-sm text-gray-600">
-                                <span class="flex items-center gap-2">
-                                    @if ($option->image)
-                                        <img
-                                            src="{{ asset('storage/'.$option->image) }}"
-                                            class="h-8 w-8 rounded-lg object-cover"
-                                            alt=""
-                                        />
-                                    @endif
+            <div class="flex max-w-[720px] flex-col gap-5">
+                @foreach ($results as $option)
+                    <div>
+                        <div class="mb-1 flex items-center justify-between text-sm text-gray-600">
+                            <span class="flex items-center gap-2">
+                                @if ($option->image)
+                                    <img
+                                        src="{{ asset('storage/'.$option->image) }}"
+                                        class="h-8 w-8 rounded-lg object-cover"
+                                        alt=""
+                                    />
+                                @endif
 
-                                    {{ $option->label }}
-                                </span>
+                                {{ $option->label }}
+                            </span>
 
-                                <span>{{ $option->percentage }}% ({{ $option->votes }})</span>
-                            </div>
+                            <span>{{ $option->percentage }}% ({{ $option->votes }})</span>
+                        </div>
 
-                            <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200">
-                                <div
-                                    class="h-full rounded-full bg-navyBlue"
-                                    style="width: {{ $option->percentage }}%"
-                                >
-                                </div>
+                        <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                            <div
+                                class="h-full rounded-full bg-navyBlue"
+                                style="width: {{ $option->percentage }}%"
+                            >
                             </div>
                         </div>
+                    </div>
+                @endforeach
+            </div>
+        @elseif ($voterEmail)
+            <!-- Verified: vote form -->
+            <p class="mb-4 mt-6 max-w-[720px] text-sm text-gray-600">
+                @lang('poll::app.shop.poll.voting-as')
+
+                <span class="font-medium text-navyBlue">{{ $voterEmail }}</span>
+
+                <a
+                    href="{{ route('shop.poll.view', $poll->slug) }}?forget=1"
+                    class="pl-2 text-sm text-gray-400 underline"
+                >
+                    @lang('poll::app.shop.poll.not-you')
+                </a>
+            </p>
+
+            <x-shop::form
+                id="poll-vote-form"
+                :action="route('shop.poll.vote', $poll->slug)"
+                method="POST"
+                class="mx-auto flex w-full max-w-[90vw] flex-col gap-8"
+            >
+                <!-- Option cards: fixed width per option, centered -->
+                <div class="flex flex-wrap justify-center gap-4">
+                    @foreach ($poll->options as $option)
+                        <label class="relative w-full max-w-[340px] cursor-pointer rounded-xl border-2 border-gray-200 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                            <input
+                                type="radio"
+                                name="option_id"
+                                value="{{ $option->id }}"
+                                class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                required
+                            />
+
+                            <span class="block p-3">
+                                @if ($option->image)
+                                    <img
+                                        src="{{ asset('storage/'.$option->image) }}"
+                                        class="aspect-square w-full rounded-lg object-cover"
+                                        alt="{{ $option->label }}"
+                                    />
+                                @endif
+
+                                <span class="mt-2 block text-center text-base font-medium {{ $option->image ? '' : 'py-3 px-2' }}">
+                                    {{ $option->label }}
+                                </span>
+                            </span>
+                        </label>
                     @endforeach
                 </div>
-            @elseif ($voterEmail)
-                <!-- Verified: vote form -->
-                <p class="mb-4 text-sm text-gray-600">
-                    @lang('poll::app.shop.poll.voting-as')
 
-                    <span class="font-medium text-navyBlue">{{ $voterEmail }}</span>
-
-                    <a
-                        href="{{ route('shop.poll.view', $poll->slug) }}?forget=1"
-                        class="pl-2 text-sm text-gray-400 underline"
-                    >
-                        @lang('poll::app.shop.poll.not-you')
-                    </a>
-                </p>
-
-                <x-shop::form
-                    id="poll-vote-form"
-                    :action="route('shop.poll.vote', $poll->slug)"
-                    method="POST"
-                >
-                    <!-- Option cards -->
-                    <div class="mb-10 grid gap-4 {{ $poll->options->firstWhere('image') ? 'grid-cols-2' : 'grid-cols-1' }}">
-                        @foreach ($poll->options as $option)
-                            <label class="relative cursor-pointer rounded-xl border-2 border-gray-200 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
-                                <input
-                                    type="radio"
-                                    name="option_id"
-                                    value="{{ $option->id }}"
-                                    class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                                    required
-                                />
-
-                                <span class="block p-3">
-                                    @if ($option->image)
-                                        <img
-                                            src="{{ asset('storage/'.$option->image) }}"
-                                            class="aspect-square w-full rounded-lg object-cover"
-                                            alt="{{ $option->label }}"
-                                        />
-                                    @endif
-
-                                    <span class="mt-2 block text-center text-base font-medium {{ $option->image ? '' : 'py-3 px-2' }}">
-                                        {{ $option->label }}
-                                    </span>
-                                </span>
-                            </label>
-                        @endforeach
-                    </div>
-
-                    <!-- Newsletter -->
+                <!-- Newsletter: below the poll, full width -->
+                <div>
                     @if ($subscribed)
-                        <p class="mb-6 rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
+                        <p class="rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
                             @lang('poll::app.shop.poll.newsletter-subscribed')
                         </p>
                     @else
-                        <fieldset class="mb-6 pt-2">
+                        <fieldset>
                             <p class="mb-3 text-base font-medium text-gray-600">
                                 @lang('poll::app.shop.poll.newsletter-question')
                             </p>
@@ -149,155 +151,158 @@
                             </div>
                         </fieldset>
                     @endif
+                </div>
 
-                    <x-shop::button
-                        button-type="submit"
-                        :title="trans('poll::app.shop.poll.submit-vote')"
-                        button-class="primary-button w-full py-3"
-                    />
-                </x-shop::form>
+                <x-shop::button
+                    id="poll-vote-submit"
+                    button-type="submit"
+                    :title="trans('poll::app.shop.poll.submit-vote')"
+                    button-class="primary-button w-full py-3"
+                />
+            </x-shop::form>
 
-                @pushOnce('scripts')
-                    <!-- Submit stays disabled until every radio group has a pick. -->
-                    <script type="module">
-                        document.addEventListener('DOMContentLoaded', () => {
-                            const form = document.getElementById('poll-vote-form');
+            @pushOnce('scripts')
+                <!-- Submit stays disabled until every radio group has a pick. -->
+                <script type="module">
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const form = document.getElementById('poll-vote-form');
 
-                            if (! form) {
-                                return;
-                            }
+                        if (! form) {
+                            return;
+                        }
 
-                            const button = form.querySelector('button');
+                        const button = document.getElementById('poll-vote-submit');
 
-                            const groups = [...new Set(
-                                [...form.querySelectorAll('input[type="radio"]')].map((input) => input.name)
-                            )];
+                        const groups = [...new Set(
+                            [...form.querySelectorAll('input[type="radio"]')].map((input) => input.name)
+                        )];
 
-                            // Clicking a card must not scroll: label click would focus the
-                            // radio, and focus scrolls its top edge into view. Preventing
-                            // mousedown skips focus; the click still toggles the input.
-                            form.addEventListener('mousedown', (event) => event.preventDefault());
+                        // Clicking a card must not scroll: label click would focus the
+                        // radio, and focus scrolls its top edge into view. Preventing
+                        // mousedown skips focus; the click still toggles the input.
+                        form.addEventListener('mousedown', (event) => event.preventDefault());
 
-                            const update = () => {
-                                const answered = groups.every(
-                                    (name) => form.querySelector(`input[name="${name}"]:checked`)
-                                );
+                        const update = () => {
+                            const answered = groups.every(
+                                (name) => form.querySelector(`input[name="${name}"]:checked`)
+                            );
 
-                                button.disabled = ! answered;
+                            button.disabled = ! answered;
 
-                                button.classList.toggle('opacity-50', ! answered);
-                                button.classList.toggle('cursor-not-allowed', ! answered);
-                            };
+                            button.classList.toggle('opacity-50', ! answered);
+                            button.classList.toggle('cursor-not-allowed', ! answered);
+                        };
 
-                            form.querySelectorAll('input[type="radio"]').forEach((input) => {
-                                input.addEventListener('change', update);
-                            });
-
-                            update();
+                        form.querySelectorAll('input[type="radio"]').forEach((input) => {
+                            input.addEventListener('change', update);
                         });
-                    </script>
-                @endPushOnce
-            @elseif ($pendingEmail)
-                <!-- Code entry -->
-                <p class="mb-4 text-sm text-gray-600">
-                    @lang('poll::app.shop.poll.code-sent-to', ['email' => $pendingEmail])
-                </p>
 
-                <x-shop::form
-                    :action="route('shop.poll.check_code', $poll->slug)"
-                    method="POST"
-                >
-                    <x-shop::form.control-group class="mb-4">
-                        <x-shop::form.control-group.label>
-                            @lang('poll::app.shop.poll.verification-code')
-                        </x-shop::form.control-group.label>
+                        update();
+                    });
+                </script>
+            @endPushOnce
+        @elseif ($pendingEmail)
+            <!-- Code entry -->
+            <p class="mb-4 max-w-[560px] text-sm text-gray-600">
+                @lang('poll::app.shop.poll.code-sent-to', ['email' => $pendingEmail])
+            </p>
 
-                        <x-shop::form.control-group.control
-                            type="text"
-                            name="code"
-                            rules="required"
-                            :label="trans('poll::app.shop.poll.verification-code')"
-                            placeholder="123456"
-                        />
+            <x-shop::form
+                :action="route('shop.poll.check_code', $poll->slug)"
+                method="POST"
+                class="max-w-[560px]"
+            >
+                <x-shop::form.control-group class="mb-4">
+                    <x-shop::form.control-group.label>
+                        @lang('poll::app.shop.poll.verification-code')
+                    </x-shop::form.control-group.label>
 
-                        <x-shop::form.control-group.error control-name="code" />
-                    </x-shop::form.control-group>
-
-                    <x-shop::button
-                        button-type="submit"
-                        :title="trans('poll::app.shop.poll.verify-code')"
-                        button-class="primary-button w-full py-3"
+                    <x-shop::form.control-group.control
+                        type="text"
+                        name="code"
+                        rules="required"
+                        :label="trans('poll::app.shop.poll.verification-code')"
+                        placeholder="123456"
                     />
-                </x-shop::form>
 
-                <form
-                    action="{{ route('shop.poll.send_code', $poll->slug) }}"
-                    method="POST"
-                    class="mt-4"
-                >
-                    @csrf
+                    <x-shop::form.control-group.error control-name="code" />
+                </x-shop::form.control-group>
 
-                    <input type="hidden" name="email" value="{{ $pendingEmail }}" />
+                <x-shop::button
+                    button-type="submit"
+                    :title="trans('poll::app.shop.poll.verify-code')"
+                    button-class="primary-button w-full py-3"
+                />
+            </x-shop::form>
 
-                    <button type="submit" class="text-sm text-gray-400 underline">
-                        @lang('poll::app.shop.poll.resend-code')
-                    </button>
-                </form>
-            @else
-                <!-- Email verification -->
-                <p class="mb-4 text-sm text-gray-600">
-                    @lang('poll::app.shop.poll.verify-intro')
-                </p>
+            <form
+                action="{{ route('shop.poll.send_code', $poll->slug) }}"
+                method="POST"
+                class="mt-4"
+            >
+                @csrf
 
-                @if (! empty($oauthProviders))
-                    <div class="mb-6 flex flex-col gap-3">
-                        @foreach ($oauthProviders as $provider)
-                            <a
-                                href="{{ route('shop.poll.oauth_redirect', ['provider' => $provider, 'slug' => $poll->slug]) }}"
-                                class="flex items-center justify-center gap-2 rounded-full border border-gray-200 py-3 text-base font-medium text-gray-800 transition-all hover:border-gray-400"
-                            >
-                                @includeIf('social_login::icons.'.$provider)
+                <input type="hidden" name="email" value="{{ $pendingEmail }}" />
 
-                                {{ ucfirst($provider) }}
-                            </a>
-                        @endforeach
-                    </div>
+                <button type="submit" class="text-sm text-gray-400 underline">
+                    @lang('poll::app.shop.poll.resend-code')
+                </button>
+            </form>
+        @else
+            <!-- Email verification -->
+            <p class="mb-4 max-w-[560px] text-sm text-gray-600">
+                @lang('poll::app.shop.poll.verify-intro')
+            </p>
 
-                    <div class="mb-6 flex items-center gap-4">
-                        <div class="h-px flex-1 bg-gray-200"></div>
+            @if (! empty($oauthProviders))
+                <div class="mb-6 flex max-w-[560px] flex-col gap-3">
+                    @foreach ($oauthProviders as $provider)
+                        <a
+                            href="{{ route('shop.poll.oauth_redirect', ['provider' => $provider, 'slug' => $poll->slug]) }}"
+                            class="flex items-center justify-center gap-2 rounded-full border border-gray-200 py-3 text-base font-medium text-gray-800 transition-all hover:border-gray-400"
+                        >
+                            @includeIf('social_login::icons.'.$provider)
 
-                        <span class="text-sm text-gray-400">@lang('poll::app.shop.poll.or')</span>
+                            {{ ucfirst($provider) }}
+                        </a>
+                    @endforeach
+                </div>
 
-                        <div class="h-px flex-1 bg-gray-200"></div>
-                    </div>
-                @endif
+                <div class="mb-6 flex max-w-[560px] items-center gap-4">
+                    <div class="h-px flex-1 bg-gray-200"></div>
 
-                <x-shop::form
-                    :action="route('shop.poll.send_code', $poll->slug)"
-                    method="POST"
-                    class="max-w-[560px]"
-                >
-                    <x-shop::form.control-group class="mb-4">
-                        <x-shop::form.control-group.label>
-                            @lang('poll::app.shop.poll.email-label')
-                        </x-shop::form.control-group.label>
+                    <span class="text-sm text-gray-400">@lang('poll::app.shop.poll.or')</span>
 
-                        <x-shop::form.control-group.control
-                            type="email"
-                            name="email"
-                            rules="required|email"
-                            :label="trans('poll::app.shop.poll.email-label')"
-                        />
-
-                        <x-shop::form.control-group.error control-name="email" />
-                    </x-shop::form.control-group>
-
-                    <x-shop::button
-                        button-type="submit"
-                        :title="trans('poll::app.shop.poll.send-code')"
-                        button-class="primary-button w-full py-3"
-                    />
-                </x-shop::form>
+                    <div class="h-px flex-1 bg-gray-200"></div>
+                </div>
             @endif
+
+            <x-shop::form
+                :action="route('shop.poll.send_code', $poll->slug)"
+                method="POST"
+                class="max-w-[560px]"
+            >
+                <x-shop::form.control-group class="mb-4">
+                    <x-shop::form.control-group.label>
+                        @lang('poll::app.shop.poll.email-label')
+                    </x-shop::form.control-group.label>
+
+                    <x-shop::form.control-group.control
+                        type="email"
+                        name="email"
+                        rules="required|email"
+                        :label="trans('poll::app.shop.poll.email-label')"
+                    />
+
+                    <x-shop::form.control-group.error control-name="email" />
+                </x-shop::form.control-group>
+
+                <x-shop::button
+                    button-type="submit"
+                    :title="trans('poll::app.shop.poll.send-code')"
+                    button-class="primary-button w-full py-3"
+                />
+            </x-shop::form>
+        @endif
     </div>
 </x-shop::layouts>
