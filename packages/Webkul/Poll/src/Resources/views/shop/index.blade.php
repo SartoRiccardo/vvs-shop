@@ -72,7 +72,7 @@
                     method="POST"
                 >
                     <!-- Option cards -->
-                    <div class="mb-6 grid max-w-[560px] gap-4 {{ $poll->options->firstWhere('image') ? 'grid-cols-2' : 'grid-cols-1' }}">
+                    <div class="mb-10 grid max-w-[560px] gap-4 {{ $poll->options->firstWhere('image') ? 'grid-cols-2' : 'grid-cols-1' }}">
                         @foreach ($poll->options as $option)
                             <label class="cursor-pointer rounded-xl border-2 border-gray-200 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
                                 <input
@@ -106,7 +106,7 @@
                             @lang('poll::app.shop.poll.newsletter-subscribed')
                         </p>
                     @else
-                        <fieldset class="mb-6 max-w-[560px]">
+                        <fieldset class="mb-6 max-w-[560px] pt-2">
                             <p class="mb-3 text-base font-medium text-gray-600">
                                 @lang('poll::app.shop.poll.newsletter-question')
                             </p>
