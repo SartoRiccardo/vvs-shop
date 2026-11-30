@@ -5,14 +5,14 @@
         {{ $poll->question }}
     </x-slot>
 
-    <div class="container mt-8 px-[60px] max-lg:px-8">
+    <div class="container mx-auto mt-8 max-w-[620px] px-[60px] max-lg:px-8">
             <!-- Question -->
             <h1>
                 {{ $poll->question }}
             </h1>
 
             @if ($poll->description)
-                <div class="mb-6 max-w-[560px] text-base text-gray-600">
+                <div class="mb-6 text-base text-gray-600">
                     {!! $poll->description !!}
                 </div>
             @endif
@@ -23,7 +23,7 @@
                     @lang('poll::app.shop.poll.vote-registered')
                 </p>
 
-                <div class="flex max-w-[560px] flex-col gap-5">
+                <div class="flex flex-col gap-5">
                     @foreach ($results as $option)
                         <div>
                             <div class="mb-1 flex items-center justify-between text-sm text-gray-600">
@@ -54,7 +54,7 @@
                 </div>
             @elseif ($voterEmail)
                 <!-- Verified: vote form -->
-                <p class="mb-4 max-w-[560px] text-sm text-gray-600">
+                <p class="mb-4 text-sm text-gray-600">
                     @lang('poll::app.shop.poll.voting-as')
 
                     <span class="font-medium text-navyBlue">{{ $voterEmail }}</span>
@@ -73,14 +73,14 @@
                     method="POST"
                 >
                     <!-- Option cards -->
-                    <div class="mb-10 grid max-w-[560px] gap-4 {{ $poll->options->firstWhere('image') ? 'grid-cols-2' : 'grid-cols-1' }}">
+                    <div class="mb-10 grid gap-4 {{ $poll->options->firstWhere('image') ? 'grid-cols-2' : 'grid-cols-1' }}">
                         @foreach ($poll->options as $option)
-                            <label class="cursor-pointer rounded-xl border-2 border-gray-200 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                            <label class="relative cursor-pointer rounded-xl border-2 border-gray-200 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
                                 <input
                                     type="radio"
                                     name="option_id"
                                     value="{{ $option->id }}"
-                                    class="sr-only"
+                                    class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                                     required
                                 />
 
@@ -103,17 +103,17 @@
 
                     <!-- Newsletter -->
                     @if ($subscribed)
-                        <p class="mb-6 max-w-[560px] rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
+                        <p class="mb-6 rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
                             @lang('poll::app.shop.poll.newsletter-subscribed')
                         </p>
                     @else
-                        <fieldset class="mb-6 max-w-[560px] pt-2">
+                        <fieldset class="mb-6 pt-2">
                             <p class="mb-3 text-base font-medium text-gray-600">
                                 @lang('poll::app.shop.poll.newsletter-question')
                             </p>
 
                             <div class="flex flex-col gap-3">
-                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                                <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
                                     <input
                                         type="radio"
                                         name="newsletter_choice"
@@ -133,7 +133,7 @@
                                     </span>
                                 </label>
 
-                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                                <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
                                     <input
                                         type="radio"
                                         name="newsletter_choice"
@@ -153,7 +153,7 @@
                     <x-shop::button
                         button-type="submit"
                         :title="trans('poll::app.shop.poll.submit-vote')"
-                        button-class="primary-button w-full max-w-[560px] py-3"
+                        button-class="primary-button w-full py-3"
                     />
                 </x-shop::form>
 
@@ -172,6 +172,11 @@
                             const groups = [...new Set(
                                 [...form.querySelectorAll('input[type="radio"]')].map((input) => input.name)
                             )];
+
+                            // Clicking a card must not scroll: label click would focus the
+                            // radio, and focus scrolls its top edge into view. Preventing
+                            // mousedown skips focus; the click still toggles the input.
+                            form.addEventListener('mousedown', (event) => event.preventDefault());
 
                             const update = () => {
                                 const answered = groups.every(
@@ -194,7 +199,7 @@
                 @endPushOnce
             @elseif ($pendingEmail)
                 <!-- Code entry -->
-                <p class="mb-4 max-w-[560px] text-sm text-gray-600">
+                <p class="mb-4 text-sm text-gray-600">
                     @lang('poll::app.shop.poll.code-sent-to', ['email' => $pendingEmail])
                 </p>
 
@@ -240,12 +245,12 @@
                 </form>
             @else
                 <!-- Email verification -->
-                <p class="mb-4 max-w-[560px] text-sm text-gray-600">
+                <p class="mb-4 text-sm text-gray-600">
                     @lang('poll::app.shop.poll.verify-intro')
                 </p>
 
                 @if (! empty($oauthProviders))
-                    <div class="mb-6 flex max-w-[560px] flex-col gap-3">
+                    <div class="mb-6 flex flex-col gap-3">
                         @foreach ($oauthProviders as $provider)
                             <a
                                 href="{{ route('shop.poll.oauth_redirect', ['provider' => $provider, 'slug' => $poll->slug]) }}"
@@ -258,7 +263,7 @@
                         @endforeach
                     </div>
 
-                    <div class="mb-6 flex max-w-[560px] items-center gap-4">
+                    <div class="mb-6 flex items-center gap-4">
                         <div class="h-px flex-1 bg-gray-200"></div>
 
                         <span class="text-sm text-gray-400">@lang('poll::app.shop.poll.or')</span>
