@@ -14,6 +14,16 @@ return [
             'voting-as' => 'Голосуєте як',
             'not-you' => 'Це не ви?',
             'newsletter-checkbox' => 'Додати мене до списку розсилки',
+            'countdown-label' => 'Опитування закінчиться через',
+
+            'countdown' => [
+                'days' => 'Дні',
+                'hours' => 'Години',
+                'minutes' => 'Хвилини',
+                'seconds' => 'Секунди',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'Хочете дізнатися, хто переможе?',
             'newsletter-yes' => 'Так, підпишіть мене на розсилку!',
             'newsletter-yes-note' => 'Якщо ви підпишетеся на розсилку, ваш голос у майбутніх опитуваннях <strong>рахуватиметься двічі</strong>!',

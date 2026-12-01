@@ -14,6 +14,16 @@ return [
             'voting-as' => 'تصويت باسم',
             'not-you' => 'لست أنت؟',
             'newsletter-checkbox' => 'أضفني إلى قائمة النشرة البريدية',
+            'countdown-label' => 'ينتهي الاستطلاع بعد',
+
+            'countdown' => [
+                'days' => 'أيام',
+                'hours' => 'ساعات',
+                'minutes' => 'دقائق',
+                'seconds' => 'ثوان',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'هل تود أن تُخطَر بمن يفوز؟',
             'newsletter-yes' => 'نعم، اشترك في النشرة البريدية!',
             'newsletter-yes-note' => 'إذا اشتركت في النشرة البريدية، فسيُحتسب صوتك <strong>ضعفين</strong> في الاستطلاعات القادمة!',

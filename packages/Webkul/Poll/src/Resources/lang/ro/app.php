@@ -14,6 +14,16 @@ return [
             'voting-as' => 'Votezi ca',
             'not-you' => 'Nu ești tu?',
             'newsletter-checkbox' => 'Adaugă-mă la newsletter',
+            'countdown-label' => 'Sondajul se încheie în',
+
+            'countdown' => [
+                'days' => 'Zile',
+                'hours' => 'Ore',
+                'minutes' => 'Minute',
+                'seconds' => 'Secunde',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'Vrei să fii anunțat cine câștigă?',
             'newsletter-yes' => 'Da, abonează-mă la newsletter!',
             'newsletter-yes-note' => 'Dacă te abonezi la newsletter, votul tău în sondajele viitoare se <strong>numără dublu</strong>!',

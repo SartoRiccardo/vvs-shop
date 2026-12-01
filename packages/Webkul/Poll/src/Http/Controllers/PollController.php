@@ -297,6 +297,9 @@ class PollController extends Controller
         return Poll::query()
             ->where('slug', $slug)
             ->where('status', 1)
+            ->where(fn ($query) => $query
+                ->whereNull('ends_at')
+                ->orWhere('ends_at', '>', now()))
             ->firstOrFail();
     }
 

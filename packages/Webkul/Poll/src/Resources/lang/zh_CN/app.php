@@ -14,6 +14,16 @@ return [
             'voting-as' => '投票身份：',
             'not-you' => '不是您？',
             'newsletter-checkbox' => '将我加入邮件列表',
+            'countdown-label' => '投票将在',
+
+            'countdown' => [
+                'days' => '天',
+                'hours' => '小时',
+                'minutes' => '分钟',
+                'seconds' => '秒',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => '想被通知谁赢了吗？',
             'newsletter-yes' => '好的，帮我订阅邮件列表！',
             'newsletter-yes-note' => '如果你订阅邮件列表，你在未来投票中的票数将<strong>翻倍</strong>！',

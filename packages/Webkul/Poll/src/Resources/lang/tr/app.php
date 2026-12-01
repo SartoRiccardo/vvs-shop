@@ -14,6 +14,16 @@ return [
             'voting-as' => 'Oy veren',
             'not-you' => 'Sen değil misin?',
             'newsletter-checkbox' => 'Bültene beni ekle',
+            'countdown-label' => 'Anket bitiyor',
+
+            'countdown' => [
+                'days' => 'Gün',
+                'hours' => 'Saat',
+                'minutes' => 'Dakika',
+                'seconds' => 'Saniye',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'Kazananı öğrenmek ister misin?',
             'newsletter-yes' => 'Evet, beni bültene abone et!',
             'newsletter-yes-note' => 'Bültene abone olursanız, oyunuz gelecekteki anketlerde <strong>iki kat sayılır</strong>!',

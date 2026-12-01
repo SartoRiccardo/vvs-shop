@@ -112,7 +112,7 @@ class PollController extends Controller
     private function pollData(): array
     {
         return request()->only(array_merge(
-            ['question', 'description', 'slug', 'status'],
+            ['question', 'description', 'slug', 'status', 'ends_at', 'countdown_label'],
             Poll::COPY_COLUMNS,
         ));
     }
@@ -127,6 +127,8 @@ class PollController extends Controller
             'description' => 'nullable|string|max:1000',
             'slug' => ['required', 'unique:polls,slug'.($id ? ",$id" : ''), 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
             'status' => 'sometimes|boolean',
+            'ends_at' => 'nullable|date',
+            'countdown_label' => 'nullable|string|max:255',
             'options' => [
                 'required',
                 'array',

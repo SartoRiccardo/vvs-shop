@@ -14,6 +14,16 @@ return [
             'voting-as' => '投票者:',
             'not-you' => '違う場合は',
             'newsletter-checkbox' => 'ニュースレターリストに追加する',
+            'countdown-label' => '投票はあと',
+
+            'countdown' => [
+                'days' => '日',
+                'hours' => '時間',
+                'minutes' => '分',
+                'seconds' => '秒',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => '誰が勝つか通知を受け取りますか？',
             'newsletter-yes' => 'はい、ニュースレターに登録してください！',
             'newsletter-yes-note' => 'ニュースレターに登録すると、今後の投票であなたの票は<strong>2倍</strong>になります！',

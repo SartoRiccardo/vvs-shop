@@ -14,6 +14,16 @@ return [
             'voting-as' => 'Votando como',
             'not-you' => 'Não é você?',
             'newsletter-checkbox' => 'Adicionar-me à lista de newsletter',
+            'countdown-label' => 'A enquete termina em',
+
+            'countdown' => [
+                'days' => 'Dias',
+                'hours' => 'Horas',
+                'minutes' => 'Minutos',
+                'seconds' => 'Segundos',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'Gostaria de ser avisado de quem ganha?',
             'newsletter-yes' => 'Sim, inscreva-me no newsletter!',
             'newsletter-yes-note' => 'Se você se inscrever no newsletter, seu voto em enquetes futuras <strong>vale o dobro</strong>!',

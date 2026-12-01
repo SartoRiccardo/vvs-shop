@@ -14,6 +14,16 @@ return [
             'voting-as' => 'ඡන්දය දෙන්නේ',
             'not-you' => 'ඔබ නොවේද?',
             'newsletter-checkbox' => 'පුවත් ලිපිය ලැයිස්තුවට මා එකතු කරන්න',
+            'countdown-label' => 'මත විමසීම අවසන් වන්නේ',
+
+            'countdown' => [
+                'days' => 'දින',
+                'hours' => 'පැය',
+                'minutes' => 'මිනිත්තු',
+                'seconds' => 'තත්පර',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'ජයග්‍රාහකයා දැනුම්දීමට ඔබ කැමතිද?',
             'newsletter-yes' => 'ඔව්, මා පුවත් ලිපියට එකතු කරන්න!',
             'newsletter-yes-note' => 'පුවත් ලිපියට එකතු වුවොත්, අනාගත මත විමසීම්වල ඔබේ ඡන්දය <strong>දෙගුණයක් ගණන් වේ</strong>!',

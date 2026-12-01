@@ -21,6 +21,8 @@ class Poll extends Model implements PollContract
         'description',
         'slug',
         'status',
+        'ends_at',
+        'countdown_label',
 
         'newsletter_question',
         'newsletter_yes',
@@ -86,6 +88,15 @@ class Poll extends Model implements PollContract
         'email_subject',
         'email_intro',
         'email_expires',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'ends_at' => 'datetime',
     ];
 
     /**

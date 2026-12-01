@@ -14,6 +14,16 @@ return [
             'voting-as' => 'Stemmen als',
             'not-you' => 'Ben jij het niet?',
             'newsletter-checkbox' => 'Voeg mij toe aan de nieuwsbrief',
+            'countdown-label' => 'Peiling eindigt over',
+
+            'countdown' => [
+                'days' => 'Dagen',
+                'hours' => 'Uren',
+                'minutes' => 'Minuten',
+                'seconds' => 'Seconden',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'Wil je een bericht ontvangen over wie wint?',
             'newsletter-yes' => 'Ja, schrijf mij in voor de nieuwsbrief!',
             'newsletter-yes-note' => 'Als je je aanmeldt voor de nieuwsbrief, telt je stem bij toekomstige peilingen <strong>dubbel</strong>!',

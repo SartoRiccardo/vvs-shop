@@ -14,6 +14,16 @@ return [
             'voting-as' => 'Votant com',
             'not-you' => 'No ets tu?',
             'newsletter-checkbox' => 'Afegeix-me a la llista de butlletins',
+            'countdown-label' => 'L’enquesta acaba en',
+
+            'countdown' => [
+                'days' => 'Dies',
+                'hours' => 'Hores',
+                'minutes' => 'Minuts',
+                'seconds' => 'Segons',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'Vols ser avisat de qui guanya?',
             'newsletter-yes' => 'Sí, subscriviu-me al butlletí!',
             'newsletter-yes-note' => 'Si us subscrriu al butlletí, el vostre vot a les futures enquestes <strong>comptarà doble</strong>!',

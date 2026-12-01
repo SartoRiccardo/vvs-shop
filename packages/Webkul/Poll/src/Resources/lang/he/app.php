@@ -14,6 +14,16 @@ return [
             'voting-as' => 'מצביע/ה בשם',
             'not-you' => 'לא את/ה?',
             'newsletter-checkbox' => 'הוסיפו אותי לרשימת הניוזלטר',
+            'countdown-label' => 'הסקר מסתיים בעוד',
+
+            'countdown' => [
+                'days' => 'ימים',
+                'hours' => 'שעות',
+                'minutes' => 'דקות',
+                'seconds' => 'שניות',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'רוצה לדעת מי ניצח?',
             'newsletter-yes' => 'כן, רשמו אותי לניוזלטר!',
             'newsletter-yes-note' => 'אם תירשמו לניוזלטר, ההצבעה שלכם בסקרים הבאים תיספר <strong>פי שניים</strong>!',

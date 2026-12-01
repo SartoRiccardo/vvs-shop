@@ -14,6 +14,16 @@ return [
             'voting-as' => 'رأی دادن به عنوان',
             'not-you' => 'شما نیستید؟',
             'newsletter-checkbox' => 'مرا به فهرست خبرنامه اضافه کن',
+            'countdown-label' => 'نظرسنجی تا',
+
+            'countdown' => [
+                'days' => 'روز',
+                'hours' => 'ساعت',
+                'minutes' => 'دقیقه',
+                'seconds' => 'ثانیه',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'آیا می‌خواهید از نتیجه باخبر شوید؟',
             'newsletter-yes' => 'بله، مرا در خبرنامه عضو کن!',
             'newsletter-yes-note' => 'اگر در خبرنامه عضو شوید، رأی شما در نظرسنجی‌های بعدی <strong>دو برابر محاسبه می‌شود</strong>!',

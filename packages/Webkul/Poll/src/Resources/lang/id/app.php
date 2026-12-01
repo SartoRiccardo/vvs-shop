@@ -14,6 +14,16 @@ return [
             'voting-as' => 'Memberi suara sebagai',
             'not-you' => 'Bukan Anda?',
             'newsletter-checkbox' => 'Tambahkan saya ke daftar buletin',
+            'countdown-label' => 'Poling berakhir dalam',
+
+            'countdown' => [
+                'days' => 'Hari',
+                'hours' => 'Jam',
+                'minutes' => 'Menit',
+                'seconds' => 'Detik',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'Ingin diberi tahu siapa pemenangnya?',
             'newsletter-yes' => 'Ya, daftarkan saya ke buletin!',
             'newsletter-yes-note' => 'Jika Anda berlangganan buletin, suara Anda di poling mendatang <strong>dihitung dua kali</strong>!',

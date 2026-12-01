@@ -14,6 +14,16 @@ return [
             'voting-as' => 'वोट दे रहे हैं',
             'not-you' => 'आप नहीं हैं?',
             'newsletter-checkbox' => 'मुझे न्यूज़लेटर सूची में जोड़ें',
+            'countdown-label' => 'पोल समाप्त होगा',
+
+            'countdown' => [
+                'days' => 'दिन',
+                'hours' => 'घंटे',
+                'minutes' => 'मिनट',
+                'seconds' => 'सेकंड',
+            ],
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'क्या आप बताया जाना चाहेंगे कि कौन जीता?',
             'newsletter-yes' => 'हाँ, मुझे न्यूज़लेटर में जोड़ें!',
             'newsletter-yes-note' => 'अगर आप न्यूज़लेटर की सदस्यता लेते हैं, तो भविष्य के पोल में आपका वोट <strong>दोगुना गिना जाएगा</strong>!',

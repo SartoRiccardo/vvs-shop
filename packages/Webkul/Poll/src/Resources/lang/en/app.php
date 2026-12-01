@@ -14,6 +14,14 @@ return [
             'voting-as' => 'Voting as',
             'not-you' => 'Not you?',
             'newsletter-checkbox' => 'Add me to the newsletter list',
+            'countdown-label' => 'Poll ends in',
+
+            'countdown' => [
+                'days' => 'Days',
+                'hours' => 'Hours',
+                'minutes' => 'Minutes',
+                'seconds' => 'Seconds',
+            ],
             'newsletter-plug-title' => 'Wanna be notified when the results come in?',
             'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'Would you like to be notified of who wins?',

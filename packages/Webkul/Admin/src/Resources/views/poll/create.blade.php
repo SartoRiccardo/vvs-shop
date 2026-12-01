@@ -84,6 +84,24 @@
                         <x-admin::form.control-group.error control-name="slug" />
                     </x-admin::form.control-group>
 
+                    <x-admin::form.control-group>
+                        <x-admin::form.control-group.label>
+                            @lang('poll::app.admin.polls.ends-at')
+                        </x-admin::form.control-group.label>
+
+                        <x-admin::flat-picker.date class="!w-full" ::allow-input="true">
+                            <input
+                                type="datetime"
+                                name="ends_at"
+                                value="{{ old('ends_at', isset($poll) ? $poll->ends_at?->format('Y-m-d H:i:s') : '') }}"
+                                autocomplete="off"
+                                placeholder="YYYY-MM-DD HH:MM (optional)"
+                            />
+                        </x-admin::flat-picker.date>
+
+                        <x-admin::form.control-group.error control-name="ends_at" />
+                    </x-admin::form.control-group>
+
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.label>
                             @lang('poll::app.admin.polls.status')
