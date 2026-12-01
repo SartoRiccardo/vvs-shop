@@ -34,29 +34,23 @@
             @if ($endsAt)
                 <!-- Countdown: centered, ticking -->
                 <div
-                    class="poll-countdown mx-auto mt-6 flex w-fit flex-col items-center"
+                    class="poll-countdown mx-auto mt-6 grid w-fit grid-cols-4 gap-3"
                     data-ends="{{ $endsAt->timestamp * 1000 }}"
                 >
-                    <p class="text-sm text-gray-500">
-                        {{ $poll->copy('countdown_label') }}
-                    </p>
-
-                    <div class="mt-2 flex gap-2">
-                        @foreach (explode(',', $countdown) as $i => $value)
-                            <div class="min-w-[56px] rounded-xl border-2 border-gray-200 bg-white px-2 py-2 text-center dark:border-gray-800 dark:bg-gray-900">
-                                <div
-                                    class="text-xl font-bold text-navyBlue"
-                                    data-unit="{{ ['days', 'hours', 'minutes', 'seconds'][$i] }}"
-                                >
-                                    {{ str_pad($value, 2, '0', STR_PAD_LEFT) }}
-                                </div>
-
-                                <div class="text-[10px] uppercase tracking-wide text-gray-400">
-                                    @lang('poll::app.shop.poll.countdown.'.['days', 'hours', 'minutes', 'seconds'][$i])
-                                </div>
+                    @foreach (explode(',', $countdown) as $i => $value)
+                        <div class="rounded-2xl border-2 border-gray-200 bg-white px-4 py-4 text-center">
+                            <div
+                                class="text-3xl font-bold text-navyBlue"
+                                data-unit="{{ ['days', 'hours', 'minutes', 'seconds'][$i] }}"
+                            >
+                                {{ str_pad($value, 2, '0', STR_PAD_LEFT) }}
                             </div>
-                        @endforeach
-                    </div>
+
+                            <div class="mt-1 text-[11px] uppercase tracking-wide text-gray-400">
+                                @lang('poll::app.shop.poll.countdown.'.['days', 'hours', 'minutes', 'seconds'][$i])
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             @endif
 
@@ -112,36 +106,42 @@
                 </style>
             @endpush
 
-            @pushOnce('scripts')
+            @push('scripts')
                 <script type="module">
-                    document.querySelectorAll('.poll-countdown').forEach((countdown) => {
+                    // Vue re-renders the page after mount, so nodes are re-queried
+                    // on every tick instead of cached.
+                    const tick = () => {
+                        const countdown = document.querySelector('.poll-countdown');
+
+                        if (! countdown) {
+                            return;
+                        }
+
                         const endsAt = parseInt(countdown.dataset.ends, 10);
 
-                        const tick = () => {
-                            const diff = Math.max(0, Math.floor((endsAt - Date.now()) / 1000));
+                        const diff = Math.max(0, Math.floor((endsAt - Date.now()) / 1000));
 
-                            const values = {
-                                days: Math.floor(diff / 86400),
-                                hours: Math.floor((diff % 86400) / 3600),
-                                minutes: Math.floor((diff % 3600) / 60),
-                                seconds: diff % 60,
-                            };
-
-                            countdown.querySelectorAll('[data-unit]').forEach((el) => {
-                                el.textContent = String(values[el.dataset.unit]).padStart(2, '0');
-                            });
-
-                            if (diff <= 0) {
-                                location.reload();
-                            }
+                        const values = {
+                            days: Math.floor(diff / 86400),
+                            hours: Math.floor((diff % 86400) / 3600),
+                            minutes: Math.floor((diff % 3600) / 60),
+                            seconds: diff % 60,
                         };
 
-                        tick();
+                        countdown.querySelectorAll('[data-unit]').forEach((el) => {
+                            el.textContent = String(values[el.dataset.unit]).padStart(2, '0');
+                        });
 
-                        setInterval(tick, 1000);
-                    });
+                        if (diff <= 0) {
+                            location.reload();
+                        }
+                    };
+
+                    tick();
+
+                    setInterval(tick, 1000);
                 </script>
-            @endPushOnce
+            @endpush
 
             @if (! $subscribed)
                 <!-- Newsletter plug after the reveal (panel like the /newsletter widget) -->
@@ -183,29 +183,23 @@
             @if ($endsAt)
                 <!-- Countdown: centered, ticking -->
                 <div
-                    class="poll-countdown mx-auto mt-6 flex w-fit flex-col items-center"
+                    class="poll-countdown mx-auto mt-6 grid w-fit grid-cols-4 gap-3"
                     data-ends="{{ $endsAt->timestamp * 1000 }}"
                 >
-                    <p class="text-sm text-gray-500">
-                        {{ $poll->copy('countdown_label') }}
-                    </p>
-
-                    <div class="mt-2 flex gap-2">
-                        @foreach (explode(',', $countdown) as $i => $value)
-                            <div class="min-w-[56px] rounded-xl border-2 border-gray-200 bg-white px-2 py-2 text-center dark:border-gray-800 dark:bg-gray-900">
-                                <div
-                                    class="text-xl font-bold text-navyBlue"
-                                    data-unit="{{ ['days', 'hours', 'minutes', 'seconds'][$i] }}"
-                                >
-                                    {{ str_pad($value, 2, '0', STR_PAD_LEFT) }}
-                                </div>
-
-                                <div class="text-[10px] uppercase tracking-wide text-gray-400">
-                                    @lang('poll::app.shop.poll.countdown.'.['days', 'hours', 'minutes', 'seconds'][$i])
-                                </div>
+                    @foreach (explode(',', $countdown) as $i => $value)
+                        <div class="rounded-2xl border-2 border-gray-200 bg-white px-4 py-4 text-center">
+                            <div
+                                class="text-3xl font-bold text-navyBlue"
+                                data-unit="{{ ['days', 'hours', 'minutes', 'seconds'][$i] }}"
+                            >
+                                {{ str_pad($value, 2, '0', STR_PAD_LEFT) }}
                             </div>
-                        @endforeach
-                    </div>
+
+                            <div class="mt-1 text-[11px] uppercase tracking-wide text-gray-400">
+                                @lang('poll::app.shop.poll.countdown.'.['days', 'hours', 'minutes', 'seconds'][$i])
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             @endif
 
