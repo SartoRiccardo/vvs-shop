@@ -6,6 +6,8 @@
         ['newsletter_yes', 'newsletter-yes'],
         ['newsletter_yes_note', 'newsletter-yes-note'],
         ['newsletter_no', 'newsletter-no'],
+        ['newsletter_plug_title', 'newsletter-plug-title'],
+        ['newsletter_plug_subtitle', 'newsletter-plug-subtitle'],
         ['newsletter_subscribed_note', 'newsletter-subscribed'],
         ['vote_registered', 'vote-registered'],
         ['already_voted', 'already-voted'],

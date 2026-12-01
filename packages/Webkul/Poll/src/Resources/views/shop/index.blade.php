@@ -69,6 +69,14 @@
             @if (! $subscribed)
                 <!-- Newsletter plug after the reveal -->
                 <div class="mt-8 max-w-[560px]">
+                    <p class="mb-1 text-base font-medium text-gray-600">
+                        {{ $poll->copy('newsletter_plug_title') }}
+                    </p>
+
+                    <p class="mb-3 text-sm text-gray-500">
+                        {!! $poll->copy('newsletter_plug_subtitle') !!}
+                    </p>
+
                     <x-shop::newsletter />
                 </div>
             @endif

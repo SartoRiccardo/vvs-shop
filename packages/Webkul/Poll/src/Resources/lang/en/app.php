@@ -14,6 +14,8 @@ return [
             'voting-as' => 'Voting as',
             'not-you' => 'Not you?',
             'newsletter-checkbox' => 'Add me to the newsletter list',
+            'newsletter-plug-title' => 'Wanna be notified when the results come in?',
+            'newsletter-plug-subtitle' => 'You will be sent the result via email! Also, in future polls, your vote will <strong>count double</strong>!',
             'newsletter-question' => 'Would you like to be notified of who wins?',
             'newsletter-yes' => 'Yes, subscribe me to the newsletter!',
             'newsletter-yes-note' => 'If you subscribe to the newsletter, your vote in future polls will <strong>count twice as much</strong>!',
