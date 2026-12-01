@@ -57,7 +57,7 @@ it('rejects a wrong verification code', function () {
     expect(session('poll_verified_email'))->toBeNull();
 });
 
-it('registers a weighted vote when opting into the newsletter', function () {
+it('opts new subscribers into the newsletter for future polls, current vote counts once', function () {
     $poll = Poll::factory()->hasOptions(2)->create();
 
     $option = $poll->options->first();
@@ -71,12 +71,39 @@ it('registers a weighted vote when opting into the newsletter', function () {
 
     expect(PollVote::where('poll_id', $poll->id)->where('email', 'voter@example.com')->count())->toBe(1);
 
-    expect(PollVote::where('poll_id', $poll->id)->first()->weight)->toBe(2);
+    expect(PollVote::where('poll_id', $poll->id)->first()->weight)->toBe(1);
 
     $this->assertDatabaseHas('subscribers_list', [
         'email' => 'voter@example.com',
         'is_subscribed' => 1,
     ]);
+});
+
+it('still asks subscribed-after-creation voters for a choice and counts them once', function () {
+    $poll = Poll::factory()->hasOptions(2)->create();
+
+    SubscribersList::create([
+        'email' => 'late@example.com',
+        'is_subscribed' => 1,
+        'token' => uniqid(),
+        'channel_id' => core()->getCurrentChannel()->id,
+    ]);
+
+    // subscriber created after the poll
+    Poll::query()->whereKey($poll->id)->update(['created_at' => now()->subDay()]);
+
+    session(['poll_verified_email' => 'late@example.com']);
+
+    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id])
+        ->assertRedirect()
+        ->assertSessionHasErrors();
+
+    $this->post(route('shop.poll.vote', $poll->slug), [
+        'option_id' => $poll->options->first()->id,
+        'newsletter_choice' => 'yes',
+    ])->assertRedirect();
+
+    expect(PollVote::where('poll_id', $poll->id)->first()->weight)->toBe(1);
 });
 
 it('registers a normal vote when declining the newsletter', function () {

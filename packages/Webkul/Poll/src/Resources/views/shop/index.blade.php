@@ -205,7 +205,7 @@
 
                 <!-- Newsletter: below the poll, full width -->
                 <div>
-                    @if ($subscribed)
+                    @if ($countsDouble)
                         <p class="rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
                             {!! $poll->copy('newsletter_subscribed_note') !!}
                         </p>

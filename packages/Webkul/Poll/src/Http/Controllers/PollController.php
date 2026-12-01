@@ -69,6 +69,9 @@ class PollController extends Controller
             'subscribed' => $voterEmail
                 ? (bool) $this->subscribersListRepository->findOneWhere(['email' => $voterEmail, 'is_subscribed' => 1])
                 : false,
+            'countsDouble' => $voterEmail
+                ? $this->subscribedBefore($voterEmail, $poll)
+                : false,
             'oauthProviders' => $this->enabledOauthProviders(),
         ]);
     }
@@ -168,19 +171,23 @@ class PollController extends Controller
             return redirect()->route('shop.poll.view', $slug);
         }
 
-        // Newsletter subscribers' votes count twice. Already-subscribed voters
-        // get the weight automatically; everyone else must opt in explicitly.
-        $alreadySubscribed = (bool) $this->subscribersListRepository->findOneWhere([
+        // Only subscribers from BEFORE the poll was created get a double vote —
+        // that's the deal advertised in the opt-in copy ("future polls").
+        // New subscribers join for the future; this vote always counts once.
+        $subscriber = $this->subscribersListRepository->findOneWhere([
             'email' => $email,
             'is_subscribed' => 1,
         ]);
 
-        if ($alreadySubscribed) {
-            $weight = 2;
-        } else {
+        $countsDouble = $subscriber
+            && ! $subscriber->created_at->greaterThan($poll->created_at);
+
+        if (! $countsDouble) {
             $this->validate(request(), ['newsletter_choice' => ['required', 'in:yes,no']]);
 
-            $weight = request()->input('newsletter_choice') === 'yes' ? 2 : 1;
+            if (request()->input('newsletter_choice') === 'yes') {
+                $this->subscribeIfNeeded($email);
+            }
         }
 
         $this->pollVoteRepository->create([
@@ -189,12 +196,8 @@ class PollController extends Controller
             'email' => $email,
             'customer_id' => auth()->guard('customer')->id(),
             'channel_id' => core()->getCurrentChannel()->id,
-            'weight' => $weight,
+            'weight' => $countsDouble ? 2 : 1,
         ]);
-
-        if ($weight === 2) {
-            $this->subscribeIfNeeded($email);
-        }
 
         session()->flash('success', $poll->copy('vote_registered'));
 
@@ -247,6 +250,20 @@ class PollController extends Controller
         session()->flash('success', $this->copyFor($poll, 'email_verified'));
 
         return redirect()->route('shop.poll.view', $slug ?? '');
+    }
+
+    /**
+     * True when the email was already subscribed before this poll existed —
+     * only those voters count double.
+     */
+    private function subscribedBefore(string $email, Poll $poll): bool
+    {
+        $subscriber = $this->subscribersListRepository->findOneWhere([
+            'email' => $email,
+            'is_subscribed' => 1,
+        ]);
+
+        return $subscriber && ! $subscriber->created_at->greaterThan($poll->created_at);
     }
 
     /**
