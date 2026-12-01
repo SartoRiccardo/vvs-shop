@@ -65,6 +65,13 @@
                     }
                 </style>
             @endpush
+
+            @if (! $subscribed)
+                <!-- Newsletter plug after the reveal -->
+                <div class="mt-8 max-w-[560px]">
+                    <x-shop::newsletter />
+                </div>
+            @endif
         @elseif ($voterEmail)
             <!-- Verified: vote form -->
             <p class="mb-4 mt-6 max-w-[720px] text-sm text-gray-600">
