@@ -68,17 +68,17 @@
             @endpush
 
             @if (! $subscribed)
-                <!-- Newsletter plug after the reveal -->
-                <div class="mt-8 max-w-[560px]">
-                    <p class="mb-1 text-base font-medium text-gray-600">
+                <!-- Newsletter plug after the reveal (same look as /newsletter) -->
+                <div class="mx-auto mt-8 max-w-md text-center">
+                    <p class="text-3xl italic leading-[45px] text-navyBlue max-md:text-2xl max-sm:text-lg">
                         {{ $poll->copy('newsletter_plug_title') }}
                     </p>
 
-                    <p class="mb-3 text-sm text-gray-500">
+                    <p class="mt-1 text-xs text-gray-500">
                         {!! $poll->copy('newsletter_plug_subtitle') !!}
                     </p>
 
-                    <x-shop::newsletter />
+                    <x-shop::newsletter class="mx-auto mt-6" />
                 </div>
             @endif
         @elseif ($voterEmail)
