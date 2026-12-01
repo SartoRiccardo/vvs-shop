@@ -17,7 +17,48 @@
             </div>
         @endif
 
-        @if ($voted)
+        @if ($pollEnded)
+            <!-- Poll ended: results are public -->
+            <p class="text-base font-medium text-gray-600">
+                {!! $poll->copy('poll_ended') !!}
+            </p>
+
+            <div class="mt-6 flex max-w-[720px] flex-col gap-5">
+                @foreach ($results as $option)
+                    <div>
+                        <div class="mb-1 flex items-center justify-between text-sm text-gray-600">
+                            <span class="flex items-center gap-2">
+                                @if ($option->image)
+                                    <img
+                                        src="{{ asset('storage/'.$option->image) }}"
+                                        class="h-8 w-8 rounded-lg object-cover"
+                                        alt=""
+                                    />
+                                @endif
+
+                                {{ $option->label }}
+
+                                @if ($loop->first && $option->votes > 0)
+                                    <span class="rounded-full bg-navyBlue/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navyBlue">
+                                        @lang('poll::app.shop.poll.winner')
+                                    </span>
+                                @endif
+                            </span>
+
+                            <span>{{ $option->percentage }}% ({{ $option->votes }})</span>
+                        </div>
+
+                        <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                            <div
+                                class="h-full rounded-full bg-navyBlue"
+                                style="width: {{ $option->percentage }}%"
+                            >
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @elseif ($voted)
             <!-- Already voted: personalized reveal, no results shown to anyone -->
             <p class="mb-4 text-base font-medium text-green-600">
                 {{ $poll->copy('vote_registered') }}

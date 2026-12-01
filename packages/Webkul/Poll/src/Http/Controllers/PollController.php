@@ -46,13 +46,35 @@ class PollController extends Controller
             return redirect()->route('shop.poll.view', $slug);
         }
 
-        $poll = $this->findPoll($slug);
+        $poll = $this->findPoll($slug, allowEnded: true);
+
+        $pollEnded = $poll->ended;
 
         $voterEmail = session(self::VERIFIED_EMAIL_KEY);
 
         $voted = $voterEmail
             ? $poll->votes()->where('email', $voterEmail)->exists()
             : false;
+
+        // Results become public only once the poll has ended. Until then no
+        // one — not even voters — gets to see the standings.
+        $results = null;
+
+        if ($pollEnded) {
+            $total = $poll->options->sum(fn ($option) => $option->votes->sum('weight'));
+
+            $results = $poll->options
+                ->map(fn ($option) => (object) [
+                    'label' => $option->label,
+                    'image' => $option->image,
+                    'votes' => $option->votes->sum('weight'),
+                    'percentage' => $total
+                        ? round($option->votes->sum('weight') * 100 / $total)
+                        : 0,
+                ])
+                ->sortByDesc('votes')
+                ->values();
+        }
 
         // Results are never computed, shown, or exposed anywhere — voters must not
         // see the poll status. Voters only get a personalized reveal of their pick.
@@ -62,6 +84,8 @@ class PollController extends Controller
 
         return view('poll::shop.index', [
             'poll' => $poll,
+            'pollEnded' => $pollEnded,
+            'results' => $results,
             'voterEmail' => $voterEmail,
             'voted' => $voted,
             'votedOption' => $votedOption,
@@ -309,14 +333,14 @@ class PollController extends Controller
     /**
      * Find an active poll or fail.
      */
-    private function findPoll(string $slug): Poll
+    private function findPoll(string $slug, bool $allowEnded = false): Poll
     {
         return Poll::query()
             ->where('slug', $slug)
             ->where('status', 1)
-            ->where(fn ($query) => $query
+            ->when(! $allowEnded, fn ($query) => $query->where(fn ($query) => $query
                 ->whereNull('ends_at')
-                ->orWhere('ends_at', '>', now()))
+                ->orWhere('ends_at', '>', now())))
             ->firstOrFail();
     }
 

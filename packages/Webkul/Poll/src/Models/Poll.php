@@ -23,6 +23,7 @@ class Poll extends Model implements PollContract
         'status',
         'ends_at',
         'countdown_label',
+        'poll_ended',
 
         'newsletter_question',
         'newsletter_yes',
@@ -109,6 +110,7 @@ class Poll extends Model implements PollContract
         'verify_code_label' => 'verify-code',
         'send_code_label' => 'send-code',
         'divider_label' => 'or',
+        'poll_ended' => 'poll-ended',
         'email_subject' => 'verification-email.subject',
         'email_intro' => 'verification-email.intro',
         'email_expires' => 'verification-email.expires',
@@ -120,6 +122,14 @@ class Poll extends Model implements PollContract
     protected static function newFactory(): PollFactory
     {
         return PollFactory::new();
+    }
+
+    /**
+     * Whether the poll's end date has passed.
+     */
+    public function getEndedAttribute(): bool
+    {
+        return $this->ends_at && $this->ends_at->isPast();
     }
 
     /**

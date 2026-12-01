@@ -16,6 +16,9 @@ return [
             'newsletter-checkbox' => 'Add me to the newsletter list',
             'countdown-label' => 'Poll ends in',
 
+            'poll-ended' => 'This poll has ended. Here are the results!',
+            'winner' => 'Winner',
+
             'countdown' => [
                 'days' => 'Days',
                 'hours' => 'Hours',

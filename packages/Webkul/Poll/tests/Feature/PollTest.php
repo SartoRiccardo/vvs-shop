@@ -194,3 +194,27 @@ it('rejects an option from another poll', function () {
 
     expect(PollVote::where('poll_id', $poll->id)->count())->toBe(0);
 });
+
+it('shows results to everyone once the poll has ended, and blocks voting', function () {
+    $poll = Poll::factory()->hasOptions(2)->create(['ends_at' => now()->subDay()]);
+
+    PollVote::create([
+        'poll_id' => $poll->id,
+        'poll_option_id' => $poll->options->first()->id,
+        'email' => 'someone@example.com',
+        'channel_id' => core()->getCurrentChannel()->id,
+        'weight' => 3,
+    ]);
+
+    $page = $this->get(route('shop.poll.view', $poll->slug))
+        ->assertOk()
+        ->assertSee(trans('poll::app.shop.poll.poll-ended'));
+
+    expect($page->getContent())->toContain('100%');
+
+    // voting is closed
+    session(['poll_verified_email' => 'late@example.com']);
+
+    $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id])
+        ->assertNotFound();
+});
