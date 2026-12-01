@@ -24,11 +24,11 @@
             </p>
 
             @if ($votedOption?->result_html)
-                <div class="poll-reveal max-w-[820px]">
+                <div class="poll-reveal mx-auto max-w-[820px]">
                     {!! $votedOption->result_html !!}
                 </div>
             @elseif ($revealImage = $votedOption?->image)
-                <div class="poll-reveal max-w-[820px]">
+                <div class="poll-reveal mx-auto max-w-[820px]">
                     <img src="{{ asset('storage/'.$revealImage) }}" alt="{{ $votedOption->label }}" />
                 </div>
             @endif
