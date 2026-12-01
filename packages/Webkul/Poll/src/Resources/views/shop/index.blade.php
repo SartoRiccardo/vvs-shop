@@ -106,42 +106,7 @@
                 </style>
             @endpush
 
-            @push('scripts')
-                <script type="module">
-                    // Vue re-renders the page after mount, so nodes are re-queried
-                    // on every tick instead of cached.
-                    const tick = () => {
-                        const countdown = document.querySelector('.poll-countdown');
 
-                        if (! countdown) {
-                            return;
-                        }
-
-                        const endsAt = parseInt(countdown.dataset.ends, 10);
-
-                        const diff = Math.max(0, Math.floor((endsAt - Date.now()) / 1000));
-
-                        const values = {
-                            days: Math.floor(diff / 86400),
-                            hours: Math.floor((diff % 86400) / 3600),
-                            minutes: Math.floor((diff % 3600) / 60),
-                            seconds: diff % 60,
-                        };
-
-                        countdown.querySelectorAll('[data-unit]').forEach((el) => {
-                            el.textContent = String(values[el.dataset.unit]).padStart(2, '0');
-                        });
-
-                        if (diff <= 0) {
-                            location.reload();
-                        }
-                    };
-
-                    tick();
-
-                    setInterval(tick, 1000);
-                </script>
-            @endpush
 
             @if (! $subscribed)
                 <!-- Newsletter plug after the reveal (panel like the /newsletter widget) -->
@@ -440,5 +405,43 @@
                 />
             </x-shop::form>
         @endif
+
+@push('scripts')
+                <script type="module">
+                    // Vue re-renders the page after mount, so nodes are re-queried
+                    // on every tick instead of cached.
+                    const tick = () => {
+                        const countdown = document.querySelector('.poll-countdown');
+
+                        if (! countdown) {
+                            return;
+                        }
+
+                        const endsAt = parseInt(countdown.dataset.ends, 10);
+
+                        const diff = Math.max(0, Math.floor((endsAt - Date.now()) / 1000));
+
+                        const values = {
+                            days: Math.floor(diff / 86400),
+                            hours: Math.floor((diff % 86400) / 3600),
+                            minutes: Math.floor((diff % 3600) / 60),
+                            seconds: diff % 60,
+                        };
+
+                        countdown.querySelectorAll('[data-unit]').forEach((el) => {
+                            el.textContent = String(values[el.dataset.unit]).padStart(2, '0');
+                        });
+
+                        if (diff <= 0) {
+                            location.reload();
+                        }
+                    };
+
+                    tick();
+
+                    setInterval(tick, 1000);
+                </script>
+            @endpush
+
     </div>
 </x-shop::layouts>
