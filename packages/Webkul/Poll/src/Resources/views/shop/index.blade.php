@@ -35,6 +35,14 @@
 
             @push('styles')
                 <style>
+                    /* The site custom CSS caps newsletter containers at 30rem
+                       (main div:has(> form.newsletter-form)); undo that for the
+                       plug panel specifically. */
+                    main div.poll-newsletter-plug:has(> form.newsletter-form) {
+                        max-width: 760px !important;
+                        padding: 2.5rem 2rem !important;
+                    }
+
                     /* Reveal media styled like CMS content images. */
                     .poll-reveal img,
                     .poll-reveal video {
@@ -68,17 +76,17 @@
             @endpush
 
             @if (! $subscribed)
-                <!-- Newsletter plug after the reveal (same look as /newsletter) -->
-                <div class="mx-auto mt-8 max-w-md text-center">
-                    <p class="text-3xl italic leading-[45px] text-navyBlue max-md:text-2xl max-sm:text-lg">
+                <!-- Newsletter plug after the reveal (panel like the /newsletter widget) -->
+                <div class="poll-newsletter-plug mx-auto mt-8 max-w-[760px] rounded-2xl bg-black/5 px-8 py-10 text-center max-sm:px-4 max-sm:py-6">
+                    <h2 class="italic text-navyBlue">
                         {{ $poll->copy('newsletter_plug_title') }}
-                    </p>
+                    </h2>
 
-                    <p class="mt-1 text-xs text-gray-500">
+                    <p class="mt-1">
                         {!! $poll->copy('newsletter_plug_subtitle') !!}
                     </p>
 
-                    <x-shop::newsletter class="mx-auto mt-6" />
+                    <x-shop::newsletter class="mx-auto mt-6 !w-[600px] max-w-full" />
                 </div>
             @endif
         @elseif ($voterEmail)
