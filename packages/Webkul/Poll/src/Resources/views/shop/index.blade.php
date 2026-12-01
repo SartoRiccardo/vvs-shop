@@ -56,6 +56,7 @@
                     .poll-reveal p {
                         color: #384860;
                         line-height: 1.6;
+                        text-align: center;
                     }
 
                     .poll-reveal .muted {
