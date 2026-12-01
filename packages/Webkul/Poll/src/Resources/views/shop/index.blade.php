@@ -34,7 +34,7 @@
             @if ($endsAt)
                 <!-- Countdown: centered, ticking -->
                 <div
-                    class="poll-countdown mx-auto mt-6 grid w-fit grid-cols-4 gap-2 sm:gap-3"
+                    class="poll-countdown mx-auto mb-8 mt-6 grid w-fit grid-cols-4 gap-2 sm:gap-3"
                     data-ends="{{ $endsAt->timestamp * 1000 }}"
                 >
                     @foreach (explode(',', $countdown) as $i => $value)
@@ -183,7 +183,7 @@
             @if ($endsAt)
                 <!-- Countdown: centered, ticking -->
                 <div
-                    class="poll-countdown mx-auto mt-6 grid w-fit grid-cols-4 gap-2 sm:gap-3"
+                    class="poll-countdown mx-auto mb-8 mt-6 grid w-fit grid-cols-4 gap-2 sm:gap-3"
                     data-ends="{{ $endsAt->timestamp * 1000 }}"
                 >
                     @foreach (explode(',', $countdown) as $i => $value)
