@@ -258,7 +258,7 @@
                     id="poll-vote-submit"
                     button-type="submit"
                     :title="$poll->copy('submit_label')"
-                    button-class="primary-button w-full py-3"
+                    button-class="primary-button w-full !max-w-full py-3"
                 />
             </x-shop::form>
 
@@ -304,15 +304,16 @@
             @endPushOnce
         @elseif ($pendingEmail)
             <!-- Code entry -->
-            <p class="mb-4 max-w-[560px] text-sm text-gray-600">
-                {!! str_replace(':email', $pendingEmail, $poll->copy('code_sent_to')) !!}
-            </p>
+            <div class="mx-auto mt-6 max-w-[560px] rounded-2xl border-2 border-gray-200 px-8 py-8 text-center max-sm:px-4 max-sm:py-6">
+                <p class="mb-5 text-sm text-gray-600">
+                    {!! str_replace(':email', $pendingEmail, $poll->copy('code_sent_to')) !!}
+                </p>
 
-            <x-shop::form
-                :action="route('shop.poll.check_code', $poll->slug)"
-                method="POST"
-                class="max-w-[560px]"
-            >
+                <x-shop::form
+                    :action="route('shop.poll.check_code', $poll->slug)"
+                    method="POST"
+                    class="text-left"
+                >
                 <x-shop::form.control-group class="mb-4">
                     <x-shop::form.control-group.label>
                         {{ $poll->copy('code_label') }}
@@ -332,78 +333,83 @@
                 <x-shop::button
                     button-type="submit"
                     :title="$poll->copy('verify_code_label')"
-                    button-class="primary-button w-full py-3"
+                    button-class="primary-button w-full !max-w-full py-3"
                 />
-            </x-shop::form>
+                </x-shop::form>
 
-            <form
-                action="{{ route('shop.poll.send_code', $poll->slug) }}"
-                method="POST"
-                class="mt-4"
-            >
-                @csrf
+                <form
+                    action="{{ route('shop.poll.send_code', $poll->slug) }}"
+                    method="POST"
+                    class="mt-4"
+                >
+                    @csrf
 
-                <input type="hidden" name="email" value="{{ $pendingEmail }}" />
+                    <input type="hidden" name="email" value="{{ $pendingEmail }}" />
 
-                <button type="submit" class="text-sm text-gray-400 underline">
-                    {{ $poll->copy('resend_code') }}
-                </button>
-            </form>
+                    <button type="submit" class="text-sm text-gray-400 underline">
+                        {{ $poll->copy('resend_code') }}
+                    </button>
+                </form>
+            </div>
         @else
             <!-- Email verification -->
-            <p class="mb-4 max-w-[560px] text-sm text-gray-600">
-                {!! $poll->copy('verify_intro') !!}
-            </p>
+            <div class="mx-auto mt-6 max-w-[560px] rounded-2xl border-2 border-gray-200 px-8 py-8 text-center max-sm:px-4 max-sm:py-6">
+                <p class="mb-5 text-sm text-gray-600">
+                    {!! $poll->copy('verify_intro') !!}
+                </p>
 
-            @if (! empty($oauthProviders))
-                <div class="mb-6 flex max-w-[560px] flex-col gap-3">
-                    @foreach ($oauthProviders as $provider)
-                        <a
-                            href="{{ route('shop.poll.oauth_redirect', ['provider' => $provider, 'slug' => $poll->slug]) }}"
-                            class="flex items-center justify-center gap-2 rounded-full border border-gray-200 py-3 text-base font-medium text-gray-800 transition-all hover:border-gray-400"
-                        >
-                            @includeIf('social_login::icons.'.$provider)
+                @if (! empty($oauthProviders))
+                    <div class="mb-6 flex flex-col gap-3">
+                        @foreach ($oauthProviders as $provider)
+                            <a
+                                href="{{ route('shop.poll.oauth_redirect', ['provider' => $provider, 'slug' => $poll->slug]) }}"
+                                class="flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white py-2.5 text-sm font-medium text-gray-800 no-underline transition-all hover:border-gray-400"
+                            >
+                                <span class="[&>svg]:h-6 [&>svg]:w-6">
+                                    @includeIf('social_login::icons.'.$provider)
+                                </span>
 
-                            {{ ucfirst($provider) }}
-                        </a>
-                    @endforeach
-                </div>
+                                {{ ucfirst($provider) }}
+                            </a>
+                        @endforeach
+                    </div>
 
-                <div class="mb-6 flex max-w-[560px] items-center gap-4">
-                    <div class="h-px flex-1 bg-gray-200"></div>
+                    <div class="mb-6 flex items-center gap-4">
+                        <div class="h-px flex-1 bg-gray-200"></div>
 
-                    <span class="text-sm text-gray-400">{{ $poll->copy('divider_label') }}</span>
+                        <span class="text-sm text-gray-400">{{ $poll->copy('divider_label') }}</span>
 
-                    <div class="h-px flex-1 bg-gray-200"></div>
-                </div>
-            @endif
+                        <div class="h-px flex-1 bg-gray-200"></div>
+                    </div>
+                @endif
 
-            <x-shop::form
-                :action="route('shop.poll.send_code', $poll->slug)"
-                method="POST"
-                class="max-w-[560px]"
-            >
-                <x-shop::form.control-group class="mb-4">
-                    <x-shop::form.control-group.label>
-                        {{ $poll->copy('email_label') }}
-                    </x-shop::form.control-group.label>
+                <x-shop::form
+                    :action="route('shop.poll.send_code', $poll->slug)"
+                    method="POST"
+                    class="text-left"
+                >
+                    <x-shop::form.control-group class="mb-4">
+                        <x-shop::form.control-group.label>
+                            {{ $poll->copy('email_label') }}
+                        </x-shop::form.control-group.label>
 
-                    <x-shop::form.control-group.control
-                        type="email"
-                        name="email"
-                        rules="required|email"
-                        :label="$poll->copy('email_label')"
+                        <x-shop::form.control-group.control
+                            type="email"
+                            name="email"
+                            rules="required|email"
+                            :label="$poll->copy('email_label')"
+                        />
+
+                        <x-shop::form.control-group.error control-name="email" />
+                    </x-shop::form.control-group>
+
+                    <x-shop::button
+                        button-type="submit"
+                        :title="$poll->copy('send_code_label')"
+                        button-class="primary-button w-full !max-w-full py-3"
                     />
-
-                    <x-shop::form.control-group.error control-name="email" />
-                </x-shop::form.control-group>
-
-                <x-shop::button
-                    button-type="submit"
-                    :title="$poll->copy('send_code_label')"
-                    button-class="primary-button w-full py-3"
-                />
-            </x-shop::form>
+                </x-shop::form>
+            </div>
         @endif
 
 @push('scripts')
