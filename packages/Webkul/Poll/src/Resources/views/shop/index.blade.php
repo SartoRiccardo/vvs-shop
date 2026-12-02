@@ -503,7 +503,7 @@
                     const seed = () => {
                         const w = canvas.width;
                         const h = canvas.height;
-                        const inset = 14 * dpr;
+                        const inset = 64 * dpr;
                         const jitter = 18 * dpr;
                         const t = Math.random();
 
