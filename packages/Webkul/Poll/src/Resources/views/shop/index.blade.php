@@ -23,39 +23,59 @@
                 {!! $poll->copy('poll_ended') !!}
             </p>
 
-            <div class="mt-6 flex max-w-[720px] flex-col gap-5">
+            <div class="grid gap-6 {{ $results->firstWhere('image') ? 'sm:grid-cols-2' : 'grid-cols-1' }}">
                 @foreach ($results as $option)
-                    <div>
-                        <div class="mb-1 flex items-center justify-between text-sm text-gray-600">
-                            <span class="flex items-center gap-2">
-                                @if ($option->image)
-                                    <img
-                                        src="{{ asset('storage/'.$option->image) }}"
-                                        class="h-8 w-8 rounded-lg object-cover"
-                                        alt=""
-                                    />
-                                @endif
+                    @if ($option->image)
+                        <!-- Image option: full-size card, winner highlighted -->
+                        <div class="relative">
+                            @if ($loop->first && $option->votes > 0)
+                                <span class="absolute left-4 top-4 z-10 rounded-full bg-navyBlue px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
+                                    @lang('poll::app.shop.poll.winner')
+                                </span>
+                            @endif
 
-                                {{ $option->label }}
+                            <div class="overflow-hidden rounded-2xl border-2 {{ $loop->first && $option->votes > 0 ? 'border-navyBlue' : 'border-gray-200 opacity-80' }} transition-all">
+                                <img
+                                    src="{{ asset('storage/'.$option->image) }}"
+                                    class="aspect-square w-full object-cover"
+                                    alt="{{ $option->label }}"
+                                />
 
-                                @if ($loop->first && $option->votes > 0)
-                                    <span class="rounded-full bg-navyBlue/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navyBlue">
-                                        @lang('poll::app.shop.poll.winner')
+                                <div class="bg-white px-4 py-3 text-center">
+                                    <span class="block text-base font-medium">{{ $option->label }}</span>
+
+                                    <span class="mt-0.5 block text-sm text-gray-500">
+                                        {{ $option->percentage }}% ({{ $option->votes }})
                                     </span>
-                                @endif
-                            </span>
-
-                            <span>{{ $option->percentage }}% ({{ $option->votes }})</span>
-                        </div>
-
-                        <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200">
-                            <div
-                                class="h-full rounded-full bg-navyBlue"
-                                style="width: {{ $option->percentage }}%"
-                            >
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    @else
+                        <!-- Text option: result bar -->
+                        <div class="sm:col-span-2 sm:col-start-1">
+                            <div class="mb-1 flex items-center justify-between text-sm text-gray-600">
+                                <span>
+                                    {{ $option->label }}
+
+                                    @if ($loop->first && $option->votes > 0)
+                                        <span class="ml-1 rounded-full bg-navyBlue/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navyBlue">
+                                            @lang('poll::app.shop.poll.winner')
+                                        </span>
+                                    @endif
+                                </span>
+
+                                <span>{{ $option->percentage }}% ({{ $option->votes }})</span>
+                            </div>
+
+                            <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                                <div
+                                    class="h-full rounded-full bg-navyBlue"
+                                    style="width: {{ $option->percentage }}%"
+                                >
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 @endforeach
             </div>
         @elseif ($voted)
