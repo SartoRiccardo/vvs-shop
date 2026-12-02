@@ -23,11 +23,11 @@
                 {!! $poll->copy('poll_ended') !!}
             </p>
 
-            <div class="grid gap-4 {{ $results->firstWhere('image') ? 'sm:grid-cols-2' : 'grid-cols-1' }}">
+            <div class="flex flex-wrap justify-center gap-4">
                 @foreach ($results as $option)
                     @if ($option->image)
                         <!-- Image option: exact vote-card layout + winner highlight -->
-                        <div class="relative">
+                        <div class="relative w-full max-w-[340px]">
                             @if ($loop->first && $option->votes > 0)
                                 <span class="absolute left-4 top-4 z-10 rounded-full bg-navyBlue px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
                                     @lang('poll::app.shop.poll.winner')
