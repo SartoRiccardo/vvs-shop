@@ -29,12 +29,18 @@
                         <!-- Image option: exact vote-card layout + winner highlight -->
                         <div class="relative w-full max-w-[340px] {{ $loop->first ? '' : 'scale-95 opacity-80' }}">
                             @if ($loop->first && $option->votes > 0)
+                                <div class="poll-particles" aria-hidden="true">
+                                    @for ($i = 0; $i < 10; $i++)
+                                        <span></span>
+                                    @endfor
+                                </div>
+
                                 <span class="absolute left-4 top-4 z-10 rounded-full bg-navyBlue px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
                                     @lang('poll::app.shop.poll.winner')
                                 </span>
                             @endif
 
-                            <div class="rounded-xl border-2 p-3 {{ $loop->first && $option->votes > 0 ? 'border-navyBlue bg-navyBlue/5' : 'border-gray-200' }}">
+                            <div class="relative z-10 rounded-xl border-2 p-3 {{ $loop->first && $option->votes > 0 ? 'border-navyBlue bg-navyBlue/5' : 'border-gray-200' }}">
                                 <img
                                     src="{{ asset('storage/'.$option->image) }}"
                                     class="aspect-square w-full rounded-lg object-cover"
@@ -121,47 +127,6 @@
                 </div>
             @endif
 
-            @push('styles')
-                <style>
-                    /* The site custom CSS caps newsletter containers at 30rem
-                       (main div:has(> form.newsletter-form)); undo that for the
-                       plug panel specifically. */
-                    main div.poll-newsletter-plug:has(> form.newsletter-form) {
-                        max-width: 760px !important;
-                        padding: 2.5rem 2rem !important;
-                    }
-
-                    /* Reveal media styled like CMS content images. */
-                    .poll-reveal img,
-                    .poll-reveal video {
-                        display: block;
-                        width: 100%;
-                        height: auto;
-                        margin: 1.5rem auto;
-                        border-radius: 12px;
-                        box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
-                    }
-
-                    @media (min-width: 768px) {
-                        .poll-reveal img,
-                        .poll-reveal video {
-                            width: 80%;
-                        }
-                    }
-
-                    .poll-reveal p {
-                        color: #384860;
-                        line-height: 1.6;
-                        text-align: center;
-                    }
-
-                    .poll-reveal .muted {
-                        color: #8A85A3;
-                        font-size: .9em;
-                        font-style: italic;
-                    }
-                </style>
-            @endpush
 
 
 
@@ -468,6 +433,106 @@
                 </x-shop::form>
             </div>
         @endif
+
+            @push('styles')
+                <style>
+                    /* The site custom CSS caps newsletter containers at 30rem
+                       (main div:has(> form.newsletter-form)); undo that for the
+                       plug panel specifically. */
+                    main div.poll-newsletter-plug:has(> form.newsletter-form) {
+                        max-width: 760px !important;
+                        padding: 2.5rem 2rem !important;
+                    }
+
+                    /* Reveal media styled like CMS content images. */
+                    .poll-reveal img,
+                    .poll-reveal video {
+                        display: block;
+                        width: 100%;
+                        height: auto;
+                        margin: 1.5rem auto;
+                        border-radius: 12px;
+                        box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+                    }
+
+                    @media (min-width: 768px) {
+                        .poll-reveal img,
+                        .poll-reveal video {
+                            width: 80%;
+                        }
+                    }
+
+                    .poll-reveal p {
+                        color: #384860;
+                        line-height: 1.6;
+                        text-align: center;
+                    }
+
+                    .poll-reveal .muted {
+                        color: #8A85A3;
+                        font-size: .9em;
+                        font-style: italic;
+                    }
+
+                    /* Winner particles: theme-colored motes drifting up behind the card. */
+                    .poll-winner-cards .relative {
+                        position: relative;
+                    }
+
+                    .poll-particles {
+                        position: absolute;
+                        inset: -14px -14px -30px;
+                        overflow: visible;
+                        pointer-events: none;
+                    }
+
+                    .poll-particles span {
+                        position: absolute;
+                        bottom: 75%;
+                        width: 12px;
+                        height: 12px;
+                        border-radius: 9999px;
+                        background: rgb(var(--color-primary) / 0.8);
+                        box-shadow: 0 0 10px rgb(var(--color-primary) / 0.5);
+                        opacity: 0;
+                        animation: poll-particle-float 5s ease-in infinite;
+                    }
+
+                    .poll-particles span:nth-child(1)  { left: 6%;  animation-delay: 0s; }
+                    .poll-particles span:nth-child(2)  { left: 16%; width: 5px; height: 5px; background: rgb(var(--color-primary) / 0.35); animation-delay: 1.2s; animation-duration: 6s; }
+                    .poll-particles span:nth-child(3)  { left: 27%; width: 10px; height: 10px; animation-delay: 2.1s; }
+                    .poll-particles span:nth-child(4)  { left: 38%; width: 4px; height: 4px; background: rgb(var(--color-primary) / 0.3); animation-delay: .7s; animation-duration: 4.5s; }
+                    .poll-particles span:nth-child(5)  { left: 49%; animation-delay: 3s; }
+                    .poll-particles span:nth-child(6)  { left: 60%; width: 6px; height: 6px; background: rgb(var(--color-primary) / 0.35); animation-delay: 1.8s; animation-duration: 5.5s; }
+                    .poll-particles span:nth-child(7)  { left: 71%; width: 9px; height: 9px; animation-delay: .4s; }
+                    .poll-particles span:nth-child(8)  { left: 82%; width: 5px; height: 5px; background: rgb(var(--color-primary) / 0.3); animation-delay: 2.6s; animation-duration: 4.2s; }
+                    .poll-particles span:nth-child(9)  { left: 90%; animation-delay: 3.4s; }
+                    .poll-particles span:nth-child(10) { left: 48%; width: 7px; height: 7px; background: rgb(var(--color-primary) / 0.4); animation-delay: 4.1s; animation-duration: 6.5s; }
+
+                    @keyframes poll-particle-float {
+                        0% {
+                            transform: translateY(0) translateX(0);
+                            opacity: 0;
+                        }
+
+                        15% {
+                            opacity: 1;
+                        }
+
+                        100% {
+                            transform: translateY(-110px) translateX(10px);
+                            opacity: 0;
+                        }
+                    }
+
+                    @media (prefers-reduced-motion: reduce) {
+                        .poll-particles span {
+                            animation: none;
+                            opacity: 0;
+                        }
+                    }
+                </style>
+            @endpush
 
 @push('scripts')
                 <script type="module">
