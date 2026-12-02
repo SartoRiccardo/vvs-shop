@@ -17,43 +17,6 @@
             </div>
         @endif
 
-        @php
-            // Deterministic scatter of sparkles around the winner card border.
-            mt_srand(4242);
-
-            $pollStars = collect(range(1, 200))->map(function ($i) {
-                $side = $i % 4;
-
-                $left = match ($side) {
-                    0 => random_int(0, 100),
-                    1 => 100,
-                    2 => random_int(0, 100),
-                    3 => 0,
-                };
-
-                $top = match ($side) {
-                    0 => 0,
-                    1 => random_int(0, 100),
-                    2 => 100,
-                    3 => random_int(0, 100),
-                };
-
-                // drift outward, away from the card center
-                $dist = random_int(25, 60);
-
-                return [
-                    'left' => $left,
-                    'top' => $top,
-                    'dx' => (int) round(($left - 50) / 50 * $dist),
-                    'dy' => (int) round(($top - 50) / 50 * $dist),
-                    'size' => random_int(8, 16),
-                    'brightness' => random_int(11, 16) / 10,
-                    'delay' => random_int(0, 40) / 10,
-                    'duration' => random_int(30, 50) / 10,
-                ];
-            })->all();
-        @endphp
-
         @if ($pollEnded)
             <!-- Poll ended: results are public -->
             <p class="pt-2 text-base font-medium text-gray-600">
@@ -512,51 +475,41 @@
                     }
 
 
-
-@media (prefers-reduced-motion: reduce) {
-                        .poll-particles span {
-                            animation: none;
-                            opacity: 0;
-                        }
-                    }
                 </style>
             @endpush
 
 @push('scripts')
                 <script type="module">
-                    // Sparkle bursts expanding outward from the winner card border.
-                    // Vue re-renders the page after mount and replaces the canvas
-                    // node, so it is re-acquired every frame.
-                    let canvas = null;
-                    let ctx = null;
+                    // 200 twinkling sparkles settled around the winner card border.
+                    // Barely drift; mostly they twinkle in place. The canvas node is
+                    // re-acquired every frame because Vue re-renders the page.
                     const dpr = window.devicePixelRatio || 1;
                     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-                    const resize = () => {
-                        canvas.width = canvas.offsetWidth * dpr;
-                        canvas.height = canvas.offsetHeight * dpr;
+                    const color = (alpha) => {
+                        const canvas = document.getElementById('poll-stars-canvas');
+                        const parts = canvas
+                            ? getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim().split(' ').map(Number)
+                            : [75, 73, 133];
+
+                        return 'rgba(' + parts[0] + ', ' + parts[1] + ', ' + parts[2] + ', ' + alpha + ')';
                     };
 
-                    const acquire = () => {
-                        canvas = document.getElementById('poll-stars-canvas');
-
-                        if (canvas) {
-                            ctx = canvas.getContext('2d');
-                            resize();
-                        }
-                    };
+                    let canvas = null;
+                    let ctx = null;
 
                     const stars = [];
 
-                    const spawn = () => {
+                    const seed = () => {
                         const w = canvas.width;
                         const h = canvas.height;
-                        const inset = 64 * dpr;
+                        const inset = 40 * dpr;
+                        const jitter = 34 * dpr;
                         const t = Math.random();
 
                         let x, y;
 
-                        // spawn somewhere along the card's border rectangle
+                        // settle somewhere along the card's border rectangle
                         const side = Math.floor(Math.random() * 4);
 
                         if (side === 0) { x = inset + t * (w - inset * 2); y = inset; }
@@ -564,26 +517,31 @@
                         else if (side === 2) { x = inset + t * (w - inset * 2); y = h - inset; }
                         else { x = inset; y = inset + t * (h - inset * 2); }
 
-                        // drift outward, away from the card center
+                        // small outward jitter so they hug the border loosely
                         const dx = x - w / 2;
                         const dy = y - h / 2;
                         const len = Math.hypot(dx, dy) || 1;
-                        const speed = (0.5 + Math.random() * 1.1) * dpr;
+
+                        x += (dx / len) * Math.random() * jitter;
+                        y += (dy / len) * Math.random() * jitter;
 
                         stars.push({
                             x, y,
-                            vx: (dx / len) * speed,
-                            vy: (dy / len) * speed,
-                            size: (4 + Math.random() * 6) * dpr,
-                            alpha: 0.5 + Math.random() * 0.5,
-                            life: 1,
-                            decay: 0.006 + Math.random() * 0.008,
+                            driftX: (Math.random() - 0.5) * 0.06 * dpr,
+                            driftY: (Math.random() - 0.5) * 0.06 * dpr,
+                            size: (3.5 + Math.random() * 5.5) * dpr,
+                            base: 0.35 + Math.random() * 0.65,
+                            phase: Math.random() * Math.PI * 2,
+                            twinkle: 0.6 + Math.random() * 1.6,
                         });
                     };
 
-                    const drawStar = (s) => {
-                        const outer = s.size;
-                        const inner = s.size * 0.38;
+                    const colorParts = () => getComputedStyle(document.documentElement)
+                        .getPropertyValue('--color-primary').trim().split(' ').map(Number);
+
+                    const drawStar = (s, time) => {
+                        const outer = s.size * (0.85 + 0.15 * Math.sin(time * s.twinkle + s.phase));
+                        const inner = outer * 0.38;
 
                         ctx.beginPath();
 
@@ -594,50 +552,45 @@
                         }
 
                         ctx.closePath();
-                        ctx.fillStyle = 'rgba(' + r + ', ' + g + ', ' + b + ', ' + Math.min(1, s.alpha * s.life) + ')';
+
+                        const alpha = s.base * (0.55 + 0.45 * Math.sin(time * s.twinkle + s.phase));
+
+                        ctx.fillStyle = 'rgba(' + colorParts().join(', ') + ', ' + alpha + ')';
                         ctx.fill();
                     };
 
                     const frame = () => {
                         if (! canvas || ! canvas.isConnected) {
-                            acquire();
+                            canvas = document.getElementById('poll-stars-canvas');
 
-                            if (! ctx) {
-                                requestAnimationFrame(frame);
+                            if (canvas) {
+                                ctx = canvas.getContext('2d');
+                                canvas.width = canvas.offsetWidth * dpr;
+                                canvas.height = canvas.offsetHeight * dpr;
 
-                                return;
+                                while (stars.length < 200) {
+                                    seed();
+                                }
                             }
                         }
 
-                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        if (ctx) {
+                            const time = performance.now() / 1000;
 
-                        if (! reduced) {
-                            while (stars.length < 200) {
-                                spawn();
-                            }
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                            for (let i = stars.length - 1; i >= 0; i--) {
-                                const s = stars[i];
-
-                                s.x += s.vx;
-                                s.y += s.vy;
-                                s.life -= s.decay;
-
-                                if (s.life <= 0) {
-                                    stars.splice(i, 1);
-                                    continue;
+                            for (const s of stars) {
+                                if (! reduced) {
+                                    s.x += s.driftX;
+                                    s.y += s.driftY;
                                 }
 
-                                drawStar(s);
+                                drawStar(s, time);
                             }
                         }
 
                         requestAnimationFrame(frame);
                     };
-
-                    // theme color for the sparkles
-                    const [r, g, b] = getComputedStyle(document.documentElement)
-                        .getPropertyValue('--color-primary').trim().split(' ').map(Number);
 
                     frame();
                 </script>
