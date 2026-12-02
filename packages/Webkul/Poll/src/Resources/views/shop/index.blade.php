@@ -23,10 +23,10 @@
                 {!! $poll->copy('poll_ended') !!}
             </p>
 
-            <div class="grid gap-6 {{ $results->firstWhere('image') ? 'sm:grid-cols-2' : 'grid-cols-1' }}">
+            <div class="grid gap-4 {{ $results->firstWhere('image') ? 'sm:grid-cols-2' : 'grid-cols-1' }}">
                 @foreach ($results as $option)
                     @if ($option->image)
-                        <!-- Image option: full-size card, winner highlighted -->
+                        <!-- Image option: exact vote-card layout + winner highlight -->
                         <div class="relative">
                             @if ($loop->first && $option->votes > 0)
                                 <span class="absolute left-4 top-4 z-10 rounded-full bg-navyBlue px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
@@ -34,20 +34,16 @@
                                 </span>
                             @endif
 
-                            <div class="overflow-hidden rounded-2xl border-2 {{ $loop->first && $option->votes > 0 ? 'border-navyBlue' : 'border-gray-200 opacity-80' }} transition-all">
+                            <div class="rounded-xl border-2 p-3 {{ $loop->first && $option->votes > 0 ? 'border-navyBlue bg-navyBlue/5' : 'border-gray-200' }}">
                                 <img
                                     src="{{ asset('storage/'.$option->image) }}"
-                                    class="aspect-square w-full object-cover"
+                                    class="aspect-square w-full rounded-lg object-cover"
                                     alt="{{ $option->label }}"
                                 />
 
-                                <div class="bg-white px-4 py-3 text-center">
-                                    <span class="block text-base font-medium">{{ $option->label }}</span>
-
-                                    <span class="mt-0.5 block text-sm text-gray-500">
-                                        {{ $option->percentage }}% ({{ $option->votes }})
-                                    </span>
-                                </div>
+                                <span class="mt-2 block text-center text-base font-medium">
+                                    {{ $option->label }}
+                                </span>
                             </div>
                         </div>
                     @else
