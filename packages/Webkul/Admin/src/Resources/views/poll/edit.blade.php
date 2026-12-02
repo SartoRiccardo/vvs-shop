@@ -160,6 +160,22 @@
                 </div>
 
                 @include('admin::poll.copy-fields', ['poll' => $poll])
+
+                <!-- Poll image -->
+                <div class="box-shadow rounded bg-white p-4 dark:bg-gray-900">
+                    <p class="mb-1 text-base font-semibold text-gray-800 dark:text-white">
+                        Poll image
+                    </p>
+
+                    <p class="mb-4 text-xs text-gray-500">
+                        Shown on the voting page between the countdown and the verification panel.
+                    </p>
+
+                    <x-admin::media.images
+                        name="image"
+                        :uploaded-images="isset($poll) && $poll->image ? [['url' => $poll->image_url]] : []"
+                    />
+                </div>
             </div>
             </div>
         </div>

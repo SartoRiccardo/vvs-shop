@@ -3,6 +3,8 @@
 namespace Webkul\Admin\Http\Controllers\Poll;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Webkul\Admin\DataGrids\Poll\PollDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
@@ -45,6 +47,8 @@ class PollController extends Controller
 
         $poll = $this->pollRepository->create($this->pollData());
 
+        $this->uploadImage($poll);
+
         $this->syncOptions($poll);
 
         session()->flash('success', trans('poll::app.admin.polls.created'));
@@ -72,6 +76,8 @@ class PollController extends Controller
         $this->validate(request(), $this->rules($id));
 
         $this->pollRepository->update($this->pollData(), $id);
+
+        $this->uploadImage($this->pollRepository->findOrFail($id));
 
         $this->syncOptions($poll);
 
@@ -104,6 +110,29 @@ class PollController extends Controller
         }
 
         return new JsonResponse(['message' => trans('admin::app.response.delete-success', ['name' => 'Polls'])]);
+    }
+
+    /**
+     * Store the uploaded poll image (converted to webp), mirroring the
+     * category repository's image handling.
+     */
+    private function uploadImage(Poll $poll, string $type = 'image'): void
+    {
+        if (! request()->hasFile($type.'.0')) {
+            return;
+        }
+
+        if ($poll->{$type}) {
+            Storage::delete($poll->{$type});
+        }
+
+        $encoded = image_manager()->read(request()->file($type.'.0'))->encodeByExtension('webp');
+
+        $poll->{$type} = 'poll/'.$poll->id.'/'.Str::random(40).'.webp';
+
+        Storage::put($poll->{$type}, (string) $encoded);
+
+        $poll->save();
     }
 
     /**

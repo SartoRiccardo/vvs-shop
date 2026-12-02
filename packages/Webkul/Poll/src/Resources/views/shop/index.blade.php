@@ -330,6 +330,14 @@
             <!-- Email verification -->
             @include('poll::shop.partials.countdown')
 
+            @if ($poll->image)
+                <img
+                    src="{{ $poll->image_url }}"
+                    class="mx-auto mb-8 aspect-video w-full max-w-[90vw] rounded-2xl object-cover"
+                    alt="{{ $poll->question }}"
+                />
+            @endif
+
             <div class="mx-auto mt-6 max-w-[560px] rounded-2xl border-2 border-gray-200 px-8 py-8 text-center max-sm:px-4 max-sm:py-6">
                 <p class="mb-5 text-sm text-gray-600">
                     {!! $poll->copy('verify_intro') !!}

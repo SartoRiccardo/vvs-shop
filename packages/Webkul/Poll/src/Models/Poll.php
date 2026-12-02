@@ -4,6 +4,7 @@ namespace Webkul\Poll\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Poll\Contracts\Poll as PollContract;
 use Webkul\Poll\Database\Factories\PollFactory;
 
@@ -19,6 +20,7 @@ class Poll extends Model implements PollContract
     protected $fillable = [
         'question',
         'description',
+        'image',
         'slug',
         'status',
         'ends_at',
@@ -130,6 +132,14 @@ class Poll extends Model implements PollContract
     public function getEndedAttribute(): bool
     {
         return $this->ends_at && $this->ends_at->isPast();
+    }
+
+    /**
+     * Full URL of the poll image.
+     */
+    public function getImageUrlAttribute(): string
+    {
+        return $this->image ? Storage::url($this->image) : '';
     }
 
     /**
