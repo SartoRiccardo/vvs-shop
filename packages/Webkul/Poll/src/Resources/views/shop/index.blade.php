@@ -40,7 +40,7 @@
                                 </span>
                             @endif
 
-                            <div class="relative z-10 rounded-xl border-2 p-3 {{ $loop->first && $option->votes > 0 ? 'border-navyBlue bg-navyBlue/5' : 'border-gray-200' }}">
+                            <div class="relative z-10 rounded-xl border-2 p-3 bg-white {{ $loop->first && $option->votes > 0 ? 'border-navyBlue' : 'border-gray-200' }}">
                                 <img
                                     src="{{ asset('storage/'.$option->image) }}"
                                     class="aspect-square w-full rounded-lg object-cover"
