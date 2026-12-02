@@ -27,7 +27,7 @@
                 @foreach ($results as $option)
                     @if ($option->image)
                         <!-- Image option: exact vote-card layout + winner highlight -->
-                        <div class="relative isolate w-full max-w-[340px] {{ $loop->first ? '' : 'scale-95 opacity-80' }}">
+                        <div class="relative w-full max-w-[340px]" style="isolation: isolate" {{ $loop->first ? '' : 'scale-95 opacity-80' }}">
                             @if ($loop->first && $option->votes > 0)
                                 <canvas
                                     id="poll-stars-canvas"
