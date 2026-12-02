@@ -99,36 +99,7 @@
                 {{ $poll->copy('vote_registered') }}
             </p>
 
-            @php
-                $endsAt = $poll->ends_at;
-
-                $countdown = $endsAt
-                    ? $endsAt->diff(now())->format('%d,%h,%i,%s')
-                    : null;
-            @endphp
-
-            @if ($endsAt)
-                <!-- Countdown: centered, ticking -->
-                <div
-                    class="poll-countdown mx-auto mb-8 mt-6 grid w-fit grid-cols-4 gap-2 sm:gap-3"
-                    data-ends="{{ $endsAt->timestamp * 1000 }}"
-                >
-                    @foreach (explode(',', $countdown) as $i => $value)
-                        <div class="rounded-2xl border-2 border-gray-200 bg-white px-1.5 py-2 text-center sm:px-4 sm:py-4">
-                            <div
-                                class="text-xl font-bold text-navyBlue sm:text-3xl"
-                                data-unit="{{ ['days', 'hours', 'minutes', 'seconds'][$i] }}"
-                            >
-                                {{ str_pad($value, 2, '0', STR_PAD_LEFT) }}
-                            </div>
-
-                            <div class="mt-1 text-[11px] uppercase tracking-wide text-gray-400">
-                                @lang('poll::app.shop.poll.countdown.'.['days', 'hours', 'minutes', 'seconds'][$i])
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
+                @include('poll::shop.partials.countdown')
 
             @if ($votedOption?->result_html)
                 <div class="poll-reveal mx-auto max-w-[820px]">
@@ -170,36 +141,7 @@
                 </a>
             </p>
 
-            @php
-                $endsAt = $poll->ends_at;
-
-                $countdown = $endsAt
-                    ? $endsAt->diff(now())->format('%d,%h,%i,%s')
-                    : null;
-            @endphp
-
-            @if ($endsAt)
-                <!-- Countdown: centered, ticking -->
-                <div
-                    class="poll-countdown mx-auto mb-8 mt-6 grid w-fit grid-cols-4 gap-2 sm:gap-3"
-                    data-ends="{{ $endsAt->timestamp * 1000 }}"
-                >
-                    @foreach (explode(',', $countdown) as $i => $value)
-                        <div class="rounded-2xl border-2 border-gray-200 bg-white px-1.5 py-2 text-center sm:px-4 sm:py-4">
-                            <div
-                                class="text-xl font-bold text-navyBlue sm:text-3xl"
-                                data-unit="{{ ['days', 'hours', 'minutes', 'seconds'][$i] }}"
-                            >
-                                {{ str_pad($value, 2, '0', STR_PAD_LEFT) }}
-                            </div>
-
-                            <div class="mt-1 text-[11px] uppercase tracking-wide text-gray-400">
-                                @lang('poll::app.shop.poll.countdown.'.['days', 'hours', 'minutes', 'seconds'][$i])
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
+                @include('poll::shop.partials.countdown')
 
             <x-shop::form
                 id="poll-vote-form"
@@ -386,6 +328,8 @@
             </div>
         @else
             <!-- Email verification -->
+            @include('poll::shop.partials.countdown')
+
             <div class="mx-auto mt-6 max-w-[560px] rounded-2xl border-2 border-gray-200 px-8 py-8 text-center max-sm:px-4 max-sm:py-6">
                 <p class="mb-5 text-sm text-gray-600">
                     {!! $poll->copy('verify_intro') !!}
