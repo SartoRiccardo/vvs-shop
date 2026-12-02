@@ -503,8 +503,8 @@
                     const seed = () => {
                         const w = canvas.width;
                         const h = canvas.height;
-                        const inset = 40 * dpr;
-                        const jitter = 34 * dpr;
+                        const inset = 14 * dpr;
+                        const jitter = 18 * dpr;
                         const t = Math.random();
 
                         let x, y;
@@ -527,8 +527,8 @@
 
                         stars.push({
                             x, y,
-                            driftX: (Math.random() - 0.5) * 0.06 * dpr,
-                            driftY: (Math.random() - 0.5) * 0.06 * dpr,
+                            driftX: (dx / len) * (0.04 + Math.random() * 0.06) * dpr,
+                            driftY: (dy / len) * (0.04 + Math.random() * 0.06) * dpr,
                             size: (3.5 + Math.random() * 5.5) * dpr,
                             base: 0.35 + Math.random() * 0.65,
                             phase: Math.random() * Math.PI * 2,
