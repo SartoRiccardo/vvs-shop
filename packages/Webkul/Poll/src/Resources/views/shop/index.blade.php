@@ -479,7 +479,6 @@
             @endpush
 
 @push('scripts')
-@push('scripts')
                 <script type="module">
                     // 200 sparkles hugging the winner card border. Each has a
                     // lifespan: fades in, twinkles with a slight outward drift,
