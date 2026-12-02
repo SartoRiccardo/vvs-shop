@@ -342,7 +342,7 @@
                 @endif
 
                 <!-- Verification panel: hero overlay on desktop, stacked card on mobile -->
-                <div class="mx-auto mt-6 max-w-[560px] rounded-2xl border-2 border-gray-200 px-8 py-8 text-center max-sm:mx-6 max-sm:px-4 max-sm:py-6 lg:absolute lg:left-1/2 lg:top-1/2 lg:w-[520px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:border-0 lg:bg-white/95 lg:px-6 lg:py-6 lg:shadow-[0_8px_32px_rgba(0,0,0,0.3)] lg:backdrop-blur-sm">
+                <div class="mx-auto mt-6 max-w-[560px] rounded-2xl border-2 border-gray-200 px-8 py-8 text-center max-sm:mx-8 max-sm:px-4 max-sm:py-6 lg:absolute lg:left-1/2 lg:top-1/2 lg:w-[520px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:border-0 lg:bg-white/95 lg:px-6 lg:py-6 lg:shadow-[0_8px_32px_rgba(0,0,0,0.3)] lg:backdrop-blur-sm">
                 <p class="mb-5 text-sm text-gray-600">
                     {!! $poll->copy('verify_intro') !!}
                 </p>
