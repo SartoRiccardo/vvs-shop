@@ -19,15 +19,15 @@
 
         @if ($pollEnded)
             <!-- Poll ended: results are public -->
-            <p class="text-base font-medium text-gray-600">
+            <p class="pt-2 text-base font-medium text-gray-600">
                 {!! $poll->copy('poll_ended') !!}
             </p>
 
-            <div class="flex flex-wrap justify-center gap-4">
+            <div class="mt-8 flex flex-wrap justify-center gap-4">
                 @foreach ($results as $option)
                     @if ($option->image)
                         <!-- Image option: exact vote-card layout + winner highlight -->
-                        <div class="relative w-full max-w-[340px]">
+                        <div class="relative w-full max-w-[340px] {{ $loop->first ? '' : 'scale-95 opacity-80' }}">
                             @if ($loop->first && $option->votes > 0)
                                 <span class="absolute left-4 top-4 z-10 rounded-full bg-navyBlue px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
                                     @lang('poll::app.shop.poll.winner')
@@ -232,7 +232,7 @@
                 class="mx-auto flex w-full max-w-[90vw] flex-col gap-8"
             >
                 <!-- Option cards: fixed width per option, centered -->
-                <div class="flex flex-wrap justify-center gap-4">
+                <div class="mt-8 flex flex-wrap justify-center gap-4">
                     @foreach ($poll->options as $option)
                         <label class="relative w-full max-w-[340px] cursor-pointer rounded-xl border-2 border-gray-200 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
                             <input
