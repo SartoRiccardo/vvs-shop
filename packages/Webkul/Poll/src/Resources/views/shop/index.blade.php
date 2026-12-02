@@ -497,7 +497,7 @@
                         const w = canvas.width;
                         const h = canvas.height;
                         const inset = 64 * dpr;
-                        const jitter = 18 * dpr;
+                        const jitter = 8 * dpr;
                         const t = Math.random();
 
                         let x, y;
