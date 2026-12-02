@@ -479,21 +479,15 @@
             @endpush
 
 @push('scripts')
+@push('scripts')
                 <script type="module">
-                    // 200 twinkling sparkles settled around the winner card border.
-                    // Barely drift; mostly they twinkle in place. The canvas node is
-                    // re-acquired every frame because Vue re-renders the page.
+                    // 200 sparkles hugging the winner card border. Each has a
+                    // lifespan: fades in, twinkles with a slight outward drift,
+                    // fades out, then is re-seeded elsewhere on the border.
+                    // The canvas node is re-acquired every frame because Vue
+                    // re-renders the page.
                     const dpr = window.devicePixelRatio || 1;
                     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-                    const color = (alpha) => {
-                        const canvas = document.getElementById('poll-stars-canvas');
-                        const parts = canvas
-                            ? getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim().split(' ').map(Number)
-                            : [75, 73, 133];
-
-                        return 'rgba(' + parts[0] + ', ' + parts[1] + ', ' + parts[2] + ', ' + alpha + ')';
-                    };
 
                     let canvas = null;
                     let ctx = null;
@@ -525,19 +519,21 @@
                         x += (dx / len) * Math.random() * jitter;
                         y += (dy / len) * Math.random() * jitter;
 
+                        // outward drift direction, very slight
+                        const drift = (0.02 + Math.random() * 0.04) * dpr;
+
                         stars.push({
                             x, y,
-                            driftX: (dx / len) * (0.04 + Math.random() * 0.06) * dpr,
-                            driftY: (dy / len) * (0.04 + Math.random() * 0.06) * dpr,
+                            driftX: (dx / len) * drift,
+                            driftY: (dy / len) * drift,
                             size: (3.5 + Math.random() * 5.5) * dpr,
                             base: 0.35 + Math.random() * 0.65,
                             phase: Math.random() * Math.PI * 2,
                             twinkle: 0.6 + Math.random() * 1.6,
+                            age: 0,
+                            lifetime: 4 + Math.random() * 3,
                         });
                     };
-
-                    const colorParts = () => getComputedStyle(document.documentElement)
-                        .getPropertyValue('--color-primary').trim().split(' ').map(Number);
 
                     const drawStar = (s, time) => {
                         const outer = s.size * (0.85 + 0.15 * Math.sin(time * s.twinkle + s.phase));
@@ -553,9 +549,11 @@
 
                         ctx.closePath();
 
-                        const alpha = s.base * (0.55 + 0.45 * Math.sin(time * s.twinkle + s.phase));
+                        // twinkle in place + fade envelope over the star's lifetime
+                        const twinkleAlpha = s.base * (0.55 + 0.45 * Math.sin(time * s.twinkle + s.phase));
+                        const edge = Math.min(s.age / 0.6, 1, (s.lifetime - s.age) / 0.6);
 
-                        ctx.fillStyle = 'rgba(' + colorParts().join(', ') + ', ' + alpha + ')';
+                        ctx.fillStyle = 'rgba(75, 73, 133, ' + (twinkleAlpha * Math.max(0, edge)) + ')';
                         ctx.fill();
                     };
 
@@ -575,17 +573,34 @@
                         }
 
                         if (ctx) {
+                            const dt = 1 / 60;
                             const time = performance.now() / 1000;
 
                             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                            for (const s of stars) {
+                            for (let i = 0; i < stars.length; i++) {
+                                const s = stars[i];
+
+                                s.age += dt;
+
                                 if (! reduced) {
-                                    s.x += s.driftX;
-                                    s.y += s.driftY;
+                                    s.x += s.driftX * dt * 60;
+                                    s.y += s.driftY * dt * 60;
+                                }
+
+                                if (s.age >= s.lifetime) {
+                                    stars[i] = null;
+                                    continue;
                                 }
 
                                 drawStar(s, time);
+                            }
+
+                            for (let i = stars.length - 1; i >= 0; i--) {
+                                if (stars[i] === null) {
+                                    stars.splice(i, 1);
+                                    seed();
+                                }
                             }
                         }
 
