@@ -80,6 +80,19 @@
                     @endif
                 @endforeach
             </div>
+
+            <!-- Newsletter plug after the results, always shown -->
+            <div class="poll-newsletter-plug mx-auto mt-10 max-w-[760px] rounded-2xl bg-black/5 px-8 py-10 text-center max-sm:px-4 max-sm:py-6">
+                <h2 class="italic text-navyBlue">
+                    {{ $poll->copy('newsletter_plug_title') }}
+                </h2>
+
+                <p class="mt-1">
+                    {!! $poll->copy('newsletter_plug_subtitle') !!}
+                </p>
+
+                <x-shop::newsletter class="mx-auto mt-6 !w-[600px] max-w-full" />
+            </div>
         @elseif ($voted)
             <!-- Already voted: personalized reveal, no results shown to anyone -->
             <p class="mb-4 text-base font-medium text-green-600">
@@ -130,20 +143,18 @@
 
 
 
-            @if (! $subscribed)
-                <!-- Newsletter plug after the reveal (panel like the /newsletter widget) -->
-                <div class="poll-newsletter-plug mx-auto mt-8 max-w-[760px] rounded-2xl bg-black/5 px-8 py-10 text-center max-sm:px-4 max-sm:py-6">
-                    <h2 class="italic text-navyBlue">
-                        {{ $poll->copy('newsletter_plug_title') }}
-                    </h2>
+            <!-- Newsletter plug after the reveal, always shown -->
+            <div class="poll-newsletter-plug mx-auto mt-8 max-w-[760px] rounded-2xl bg-black/5 px-8 py-10 text-center max-sm:px-4 max-sm:py-6">
+                <h2 class="italic text-navyBlue">
+                    {{ $poll->copy('newsletter_plug_title') }}
+                </h2>
 
-                    <p class="mt-1">
-                        {!! $poll->copy('newsletter_plug_subtitle') !!}
-                    </p>
+                <p class="mt-1">
+                    {!! $poll->copy('newsletter_plug_subtitle') !!}
+                </p>
 
-                    <x-shop::newsletter class="mx-auto mt-6 !w-[600px] max-w-full" />
-                </div>
-            @endif
+                <x-shop::newsletter class="mx-auto mt-6 !w-[600px] max-w-full" />
+            </div>
         @elseif ($voterEmail)
             <!-- Verified: vote form -->
             <p class="mb-4 mt-6 max-w-[720px] text-sm text-gray-600">
