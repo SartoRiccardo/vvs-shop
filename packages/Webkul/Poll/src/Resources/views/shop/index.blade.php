@@ -29,8 +29,8 @@
                         <!-- Image option: exact vote-card layout + winner highlight -->
                         <div class="relative w-full max-w-[340px] {{ $loop->first ? '' : 'scale-95 opacity-80' }}">
                             @if ($loop->first && $option->votes > 0)
-                                <div class="poll-particles" aria-hidden="true">
-                                    @for ($i = 0; $i < 10; $i++)
+                                <div class="poll-stars" aria-hidden="true">
+                                    @for ($i = 0; $i < 8; $i++)
                                         <span></span>
                                     @endfor
                                 </div>
@@ -474,58 +474,68 @@
                         font-style: italic;
                     }
 
-                    /* Winner particles: theme-colored motes drifting up behind the card. */
-                    .poll-winner-cards .relative {
-                        position: relative;
-                    }
-
-                    .poll-particles {
+                    /* Winner stars: 4-point sparkles bursting outward from the
+                       card border, each a slightly different shade of the
+                       theme color. */
+                    .poll-stars {
                         position: absolute;
-                        inset: -14px -14px -30px;
-                        overflow: visible;
+                        inset: 0;
                         pointer-events: none;
                     }
 
-                    .poll-particles span {
+                    .poll-stars span {
                         position: absolute;
-                        bottom: 75%;
-                        width: 12px;
-                        height: 12px;
-                        border-radius: 9999px;
-                        background: rgb(var(--color-primary) / 0.8);
-                        box-shadow: 0 0 10px rgb(var(--color-primary) / 0.5);
+                        width: 14px;
+                        height: 14px;
+                        background: rgb(var(--color-primary));
+                        clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
                         opacity: 0;
-                        animation: poll-particle-float 5s ease-in infinite;
+                        transform: scale(0);
+                        --dx: 0px;
+                        --dy: -30px;
+                        animation: poll-star-burst 3.5s ease-out infinite;
                     }
 
-                    .poll-particles span:nth-child(1)  { left: 6%;  animation-delay: 0s; }
-                    .poll-particles span:nth-child(2)  { left: 16%; width: 5px; height: 5px; background: rgb(var(--color-primary) / 0.35); animation-delay: 1.2s; animation-duration: 6s; }
-                    .poll-particles span:nth-child(3)  { left: 27%; width: 10px; height: 10px; animation-delay: 2.1s; }
-                    .poll-particles span:nth-child(4)  { left: 38%; width: 4px; height: 4px; background: rgb(var(--color-primary) / 0.3); animation-delay: .7s; animation-duration: 4.5s; }
-                    .poll-particles span:nth-child(5)  { left: 49%; animation-delay: 3s; }
-                    .poll-particles span:nth-child(6)  { left: 60%; width: 6px; height: 6px; background: rgb(var(--color-primary) / 0.35); animation-delay: 1.8s; animation-duration: 5.5s; }
-                    .poll-particles span:nth-child(7)  { left: 71%; width: 9px; height: 9px; animation-delay: .4s; }
-                    .poll-particles span:nth-child(8)  { left: 82%; width: 5px; height: 5px; background: rgb(var(--color-primary) / 0.3); animation-delay: 2.6s; animation-duration: 4.2s; }
-                    .poll-particles span:nth-child(9)  { left: 90%; animation-delay: 3.4s; }
-                    .poll-particles span:nth-child(10) { left: 48%; width: 7px; height: 7px; background: rgb(var(--color-primary) / 0.4); animation-delay: 4.1s; animation-duration: 6.5s; }
+                    /* Anchor points around the border + outward direction */
+                    .poll-stars span:nth-child(1) { top: 0;    left: 0;    --dx: -34px; --dy: -34px; }
+                    .poll-stars span:nth-child(2) { top: 0;    left: 50%;  --dx: 0px;   --dy: -44px; filter: brightness(1.45); animation-delay: .5s; width: 11px; height: 11px; }
+                    .poll-stars span:nth-child(3) { top: 0;    right: 0;   --dx: 34px;  --dy: -34px; animation-delay: 1s; width: 12px; height: 12px; }
+                    .poll-stars span:nth-child(4) { top: 45%;  right: 0;   --dx: 44px;  --dy: 0px;   filter: brightness(1.3); animation-delay: 1.6s; }
+                    .poll-stars span:nth-child(5) { bottom: 0; right: 0;   --dx: 34px;  --dy: 34px;  animation-delay: .8s; width: 11px; height: 11px; }
+                    .poll-stars span:nth-child(6) { bottom: 0; left: 50%;  --dx: 0px;   --dy: 44px;  filter: brightness(1.5); animation-delay: 2s; width: 12px; height: 12px; }
+                    .poll-stars span:nth-child(7) { bottom: 0; left: 0;    --dx: -34px; --dy: 34px;  filter: brightness(1.25); animation-delay: 1.3s; }
+                    .poll-stars span:nth-child(8) { top: 45%;  left: 0;    --dx: -44px; --dy: 0px;   filter: brightness(1.4); animation-delay: 2.4s; width: 12px; height: 12px; }
 
-                    @keyframes poll-particle-float {
+                    @keyframes poll-star-burst {
                         0% {
-                            transform: translateY(0) translateX(0);
+                            transform: translate(0, 0) scale(0);
                             opacity: 0;
                         }
 
-                        15% {
+                        30% {
+                            transform: translate(calc(var(--dx) * 0.3), calc(var(--dy) * 0.3)) scale(1);
                             opacity: 1;
                         }
 
+                        70% {
+                            transform: translate(calc(var(--dx) * 0.75), calc(var(--dy) * 0.75)) scale(0.75);
+                            opacity: .85;
+                        }
+
                         100% {
-                            transform: translateY(-110px) translateX(10px);
+                            transform: translate(var(--dx), var(--dy)) scale(0);
                             opacity: 0;
                         }
                     }
 
                     @media (prefers-reduced-motion: reduce) {
+                        .poll-stars span {
+                            animation: none;
+                            opacity: 0;
+                        }
+                    }
+
+@media (prefers-reduced-motion: reduce) {
                         .poll-particles span {
                             animation: none;
                             opacity: 0;
