@@ -331,9 +331,10 @@
             @include('poll::shop.partials.countdown')
 
             @if ($poll->image)
+                <!-- CMS-style media: full width on mobile, 80% centered on desktop -->
                 <img
                     src="{{ $poll->image_url }}"
-                    class="mx-auto mb-8 aspect-video w-full max-w-[90vw] rounded-2xl object-cover"
+                    class="mx-auto mb-8 block aspect-video w-full rounded-xl object-cover shadow-[0_4px_16px_rgba(0,0,0,0.08)] md:w-[80%]"
                     alt="{{ $poll->question }}"
                 />
             @endif
