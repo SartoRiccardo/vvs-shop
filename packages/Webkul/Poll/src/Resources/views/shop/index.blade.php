@@ -329,19 +329,20 @@
         @else
             <!-- Email verification -->
             @include('poll::shop.partials.countdown')
+        </div>
 
-            <div class="relative">
+        <!-- Full-bleed hero: image edge to edge, panel centered on desktop -->
+        <div class="relative">
                 @if ($poll->image)
-                    <!-- CMS-style media: full width on mobile, 80% centered on desktop -->
                     <img
                         src="{{ $poll->image_url }}"
-                        class="mx-auto block aspect-video w-full rounded-xl object-cover shadow-[0_4px_16px_rgba(0,0,0,0.08)] md:w-[80%]"
+                        class="block h-[calc(100svh-76px)] w-full object-cover"
                         alt="{{ $poll->question }}"
                     />
                 @endif
 
                 <!-- Verification panel: hero overlay on desktop, stacked card on mobile -->
-                <div class="mx-auto mt-6 max-w-[560px] rounded-2xl border-2 border-gray-200 px-8 py-8 text-center max-sm:px-4 max-sm:py-6 lg:absolute lg:bottom-6 lg:left-1/2 lg:w-[520px] lg:-translate-x-1/2 lg:border-0 lg:bg-white/95 lg:px-6 lg:py-6 lg:shadow-[0_8px_32px_rgba(0,0,0,0.3)] lg:backdrop-blur-sm">
+                <div class="mx-auto mt-6 max-w-[560px] rounded-2xl border-2 border-gray-200 px-8 py-8 text-center max-sm:px-4 max-sm:py-6 lg:absolute lg:left-1/2 lg:top-1/2 lg:w-[520px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:border-0 lg:bg-white/95 lg:px-6 lg:py-6 lg:shadow-[0_8px_32px_rgba(0,0,0,0.3)] lg:backdrop-blur-sm">
                 <p class="mb-5 text-sm text-gray-600">
                     {!! $poll->copy('verify_intro') !!}
                 </p>
@@ -398,7 +399,9 @@
                     />
                 </x-shop::form>
             </div>
-            </div>
+        </div>
+
+        <div class="container"></div>
         @endif
 
             @push('styles')
