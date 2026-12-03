@@ -15,8 +15,8 @@ return [
             'not-you' => 'Nicht du?',
             'newsletter-checkbox' => 'Zu dem Newsletter hinzufügen',
             'countdown-label' => 'Umfrage endet in',
-            'poll-ended' => 'Diese Umfrage ist beendet. Hier sind die Ergebnisse!',
 
+            'poll-ended' => 'Diese Umfrage ist beendet. Hier sind die Ergebnisse!',
             'winner' => 'Gewinner',
 
             'countdown' => [

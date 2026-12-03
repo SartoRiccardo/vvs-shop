@@ -15,8 +15,8 @@ return [
             'not-you' => 'No ets tu?',
             'newsletter-checkbox' => 'Afegeix-me a la llista de butlletins',
             'countdown-label' => 'L’enquesta acaba en',
-            'poll-ended' => 'L’enquesta ha acabat. Aquí teniu els resultats!',
 
+            'poll-ended' => 'L’enquesta ha acabat. Aquí teniu els resultats!',
             'winner' => 'Guanyador',
 
             'countdown' => [

@@ -15,8 +15,8 @@ return [
             'not-you' => 'আপনি নন?',
             'newsletter-checkbox' => 'নিউজলেটার তালিকায় আমাকে যোগ করুন',
             'countdown-label' => 'পোল শেষ হবে',
-            'poll-ended' => 'পোল শেষ হয়েছে। এখানে ফলাফল!',
 
+            'poll-ended' => 'পোল শেষ হয়েছে। এখানে ফলাফল!',
             'winner' => 'বিজয়ী',
 
             'countdown' => [

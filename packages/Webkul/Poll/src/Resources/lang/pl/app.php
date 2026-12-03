@@ -15,8 +15,8 @@ return [
             'not-you' => 'To nie ty?',
             'newsletter-checkbox' => 'Dodaj mnie do newslettera',
             'countdown-label' => 'Ankieta kończy się za',
-            'poll-ended' => 'Ankieta została zakończona. Oto wyniki!',
 
+            'poll-ended' => 'Ankieta została zakończona. Oto wyniki!',
             'winner' => 'Zwycięzca',
 
             'countdown' => [

@@ -15,8 +15,8 @@ return [
             'not-you' => 'לא את/ה?',
             'newsletter-checkbox' => 'הוסיפו אותי לרשימת הניוזלטר',
             'countdown-label' => 'הסקר מסתיים בעוד',
-            'poll-ended' => 'הסקר הסתיים. הנה התוצאות!',
 
+            'poll-ended' => 'הסקר הסתיים. הנה התוצאות!',
             'winner' => 'מנצח',
 
             'countdown' => [

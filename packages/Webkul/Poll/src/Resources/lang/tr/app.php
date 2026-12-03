@@ -15,8 +15,8 @@ return [
             'not-you' => 'Sen değil misin?',
             'newsletter-checkbox' => 'Bültene beni ekle',
             'countdown-label' => 'Anket bitiyor',
-            'poll-ended' => 'Anket sona erdi. İşte sonuçlar!',
 
+            'poll-ended' => 'Anket sona erdi. İşte sonuçlar!',
             'winner' => 'Kazanan',
 
             'countdown' => [

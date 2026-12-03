@@ -15,8 +15,8 @@ return [
             'not-you' => 'Bukan Anda?',
             'newsletter-checkbox' => 'Tambahkan saya ke daftar buletin',
             'countdown-label' => 'Poling berakhir dalam',
-            'poll-ended' => 'Poling telah berakhir. Berikut hasilnya!',
 
+            'poll-ended' => 'Poling telah berakhir. Berikut hasilnya!',
             'winner' => 'Pemenang',
 
             'countdown' => [

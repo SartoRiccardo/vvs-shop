@@ -15,8 +15,8 @@ return [
             'not-you' => 'Ben jij het niet?',
             'newsletter-checkbox' => 'Voeg mij toe aan de nieuwsbrief',
             'countdown-label' => 'Peiling eindigt over',
-            'poll-ended' => 'Deze peiling is afgelopen. Hier zijn de resultaten!',
 
+            'poll-ended' => 'Deze peiling is afgelopen. Hier zijn de resultaten!',
             'winner' => 'Winnaar',
 
             'countdown' => [

@@ -15,8 +15,8 @@ return [
             'not-you' => '不是您？',
             'newsletter-checkbox' => '将我加入邮件列表',
             'countdown-label' => '投票将在',
-            'poll-ended' => '投票已结束。以下是结果！',
 
+            'poll-ended' => '投票已结束。以下是结果！',
             'winner' => '获胜者',
 
             'countdown' => [

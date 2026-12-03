@@ -15,8 +15,8 @@ return [
             'not-you' => '違う場合は',
             'newsletter-checkbox' => 'ニュースレターリストに追加する',
             'countdown-label' => '投票はあと',
-            'poll-ended' => '投票は終了しました。結果はこちら！',
 
+            'poll-ended' => '投票は終了しました。結果はこちら！',
             'winner' => '勝者',
 
             'countdown' => [

@@ -15,8 +15,8 @@ return [
             'not-you' => 'Nu ești tu?',
             'newsletter-checkbox' => 'Adaugă-mă la newsletter',
             'countdown-label' => 'Sondajul se încheie în',
-            'poll-ended' => 'Sondajul s-a încheiat. Iată rezultatele!',
 
+            'poll-ended' => 'Sondajul s-a încheiat. Iată rezultatele!',
             'winner' => 'Câștigător',
 
             'countdown' => [
