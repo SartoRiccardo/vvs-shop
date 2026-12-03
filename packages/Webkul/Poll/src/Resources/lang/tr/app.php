@@ -15,6 +15,9 @@ return [
             'not-you' => 'Sen değil misin?',
             'newsletter-checkbox' => 'Bültene beni ekle',
             'countdown-label' => 'Anket bitiyor',
+            'poll-ended' => 'Anket sona erdi. İşte sonuçlar!',
+
+            'winner' => 'Kazanan',
 
             'countdown' => [
                 'days' => 'Gün',
@@ -85,6 +88,7 @@ return [
             'description' => 'Açıklama (HTML kullanılabilir)',
             'slug' => 'URL kısaltması',
             'status' => 'Durum',
+            'ends-at' => 'Bitiş tarihi',
             'options' => 'Seçenekler',
             'options-hint' => 'Her alana bir seçenek (en az 2 gerekli).',
             'options-min' => 'En az 2 seçenek gereklidir.',

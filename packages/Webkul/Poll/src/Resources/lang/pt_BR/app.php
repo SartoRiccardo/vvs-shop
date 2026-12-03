@@ -15,6 +15,9 @@ return [
             'not-you' => 'Não é você?',
             'newsletter-checkbox' => 'Adicionar-me à lista de newsletter',
             'countdown-label' => 'A enquete termina em',
+            'poll-ended' => 'A enquete terminou. Aqui estão os resultados!',
+
+            'winner' => 'Vencedor',
 
             'countdown' => [
                 'days' => 'Dias',
@@ -85,6 +88,7 @@ return [
             'description' => 'Descrição (HTML permitido)',
             'slug' => 'Slug da URL',
             'status' => 'Status',
+            'ends-at' => 'Data de término',
             'options' => 'Opções',
             'options-hint' => 'Uma opção por campo (mínimo de 2 obrigatório).',
             'options-min' => 'Pelo menos 2 opções são necessárias.',

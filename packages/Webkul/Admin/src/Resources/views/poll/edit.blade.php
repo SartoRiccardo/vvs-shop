@@ -1,11 +1,12 @@
 <x-admin::layouts>
     <x-slot:title>
         @lang('poll::app.admin.polls.edit.title')
-    </x-slot>
+    </x-slot:title>
 
     <x-admin::form
         :action="route('admin.polls.update', $poll->id)"
         method="PUT"
+        enctype="multipart/form-data"
     >
         <div class="flex items-center justify-between gap-4 max-sm:flex-wrap">
             <p class="text-xl font-bold text-gray-800 dark:text-white">
@@ -29,14 +30,9 @@
             </div>
         </div>
 
-        <div class="mt-3.5 flex gap-2.5 max-xl:flex-wrap">
-            <div class="flex flex-1 flex-col gap-2 max-xl:flex-auto">
-                <!-- General -->
-                <div class="box-shadow rounded bg-white p-4 dark:bg-gray-900">
-                    <p class="mb-4 text-base font-semibold text-gray-800 dark:text-white">
-                        @lang('poll::app.admin.polls.general')
-                    </p>
-
+        <x-admin::tabs>
+            <x-admin::tabs.item title="General" :is-selected="true">
+                <div class="box-shadow mt-3.5 rounded bg-white p-4 dark:bg-gray-900">
                     <x-admin::form.control-group>
                         <x-admin::form.control-group.label class="required">
                             @lang('poll::app.admin.polls.question')
@@ -85,10 +81,6 @@
                         />
 
                         <x-admin::form.control-group.error control-name="slug" />
-
-                        <p class="mt-1 text-xs text-gray-500">
-                            {{ url('/poll') }}/{{ $poll->slug }}
-                        </p>
                     </x-admin::form.control-group>
 
                     <x-admin::form.control-group>
@@ -100,7 +92,7 @@
                             <input
                                 type="datetime"
                                 name="ends_at"
-                                value="{{ old('ends_at', isset($poll) ? $poll->ends_at?->format('Y-m-d H:i:s') : '') }}"
+                                value="{{ old('ends_at', $poll->ends_at?->format('Y-m-d H:i:s')) }}"
                                 autocomplete="off"
                                 placeholder="YYYY-MM-DD HH:MM (optional)"
                             />
@@ -123,13 +115,10 @@
                         />
                     </x-admin::form.control-group>
                 </div>
+            </x-admin::tabs.item>
 
-                <!-- Options -->
-                <div class="box-shadow rounded bg-white p-4 dark:bg-gray-900">
-                    <p class="mb-4 text-base font-semibold text-gray-800 dark:text-white">
-                        @lang('poll::app.admin.polls.options')
-                    </p>
-
+            <x-admin::tabs.item title="Options">
+                <div class="box-shadow mt-3.5 rounded bg-white p-4 dark:bg-gray-900">
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.label class="required">
                             @lang('poll::app.admin.polls.options-hint')
@@ -158,11 +147,10 @@
                         @endforeach
                     </x-admin::form.control-group>
                 </div>
+            </x-admin::tabs.item>
 
-                @include('admin::poll.copy-fields', ['poll' => $poll])
-
-                <!-- Poll image -->
-                <div class="box-shadow rounded bg-white p-4 dark:bg-gray-900">
+            <x-admin::tabs.item title="Media">
+                <div class="box-shadow mt-3.5 rounded bg-white p-4 dark:bg-gray-900">
                     <p class="mb-1 text-base font-semibold text-gray-800 dark:text-white">
                         Poll image
                     </p>
@@ -173,11 +161,14 @@
 
                     <x-admin::media.images
                         name="image"
-                        :uploaded-images="isset($poll) && $poll->image ? [['url' => $poll->image_url]] : []"
+                        :uploaded-images="$poll->image ? [['url' => $poll->image_url]] : []"
                     />
                 </div>
-            </div>
-            </div>
-        </div>
+            </x-admin::tabs.item>
+
+            <x-admin::tabs.item title="Copy">
+                @include('admin::poll.copy-fields', ['poll' => $poll])
+            </x-admin::tabs.item>
+        </x-admin::tabs>
     </x-admin::form>
 </x-admin::layouts>

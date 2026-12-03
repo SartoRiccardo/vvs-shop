@@ -15,6 +15,9 @@ return [
             'not-you' => 'Nu ești tu?',
             'newsletter-checkbox' => 'Adaugă-mă la newsletter',
             'countdown-label' => 'Sondajul se încheie în',
+            'poll-ended' => 'Sondajul s-a încheiat. Iată rezultatele!',
+
+            'winner' => 'Câștigător',
 
             'countdown' => [
                 'days' => 'Zile',
@@ -85,6 +88,7 @@ return [
             'description' => 'Descriere (HTML permis)',
             'slug' => 'Slug URL',
             'status' => 'Stare',
+            'ends-at' => 'Data de sfârșit',
             'options' => 'Opțiuni',
             'options-hint' => 'O opțiune per câmp (cel puțin 2 necesare).',
             'options-min' => 'Sunt necesare cel puțin 2 opțiuni.',

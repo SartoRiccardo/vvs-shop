@@ -15,6 +15,9 @@ return [
             'not-you' => 'شما نیستید؟',
             'newsletter-checkbox' => 'مرا به فهرست خبرنامه اضافه کن',
             'countdown-label' => 'نظرسنجی تا',
+            'poll-ended' => 'این نظرسنجی به پایان رسیده است. این هم نتایج!',
+
+            'winner' => 'برنده',
 
             'countdown' => [
                 'days' => 'روز',
@@ -85,6 +88,7 @@ return [
             'description' => 'توضیحات (HTML مجاز است)',
             'slug' => 'نامک URL',
             'status' => 'وضعیت',
+            'ends-at' => 'تاریخ پایان',
             'options' => 'گزینه‌ها',
             'options-hint' => 'هر فیلد یک گزینه (حداقل ۲ گزینه لازم است).',
             'options-min' => 'حداقل ۲ گزینه لازم است.',

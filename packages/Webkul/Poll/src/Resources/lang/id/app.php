@@ -15,6 +15,9 @@ return [
             'not-you' => 'Bukan Anda?',
             'newsletter-checkbox' => 'Tambahkan saya ke daftar buletin',
             'countdown-label' => 'Poling berakhir dalam',
+            'poll-ended' => 'Poling telah berakhir. Berikut hasilnya!',
+
+            'winner' => 'Pemenang',
 
             'countdown' => [
                 'days' => 'Hari',
@@ -85,6 +88,7 @@ return [
             'description' => 'Deskripsi (HTML diizinkan)',
             'slug' => 'Slug URL',
             'status' => 'Status',
+            'ends-at' => 'Tanggal berakhir',
             'options' => 'Opsi',
             'options-hint' => 'Satu opsi per bidang (minimal 2 wajib).',
             'options-min' => 'Minimal 2 opsi diperlukan.',

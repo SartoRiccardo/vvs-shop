@@ -15,6 +15,9 @@ return [
             'not-you' => '違う場合は',
             'newsletter-checkbox' => 'ニュースレターリストに追加する',
             'countdown-label' => '投票はあと',
+            'poll-ended' => '投票は終了しました。結果はこちら！',
+
+            'winner' => '勝者',
 
             'countdown' => [
                 'days' => '日',
@@ -85,6 +88,7 @@ return [
             'description' => '説明（HTML可）',
             'slug' => 'URLスラッグ',
             'status' => 'ステータス',
+            'ends-at' => '終了日',
             'options' => '選択肢',
             'options-hint' => '1フィールドに1つの選択肢（2つ以上必須）。',
             'options-min' => '2つ以上の選択肢が必要です。',

@@ -15,6 +15,9 @@ return [
             'not-you' => 'No ets tu?',
             'newsletter-checkbox' => 'Afegeix-me a la llista de butlletins',
             'countdown-label' => 'L’enquesta acaba en',
+            'poll-ended' => 'L’enquesta ha acabat. Aquí teniu els resultats!',
+
+            'winner' => 'Guanyador',
 
             'countdown' => [
                 'days' => 'Dies',
@@ -85,6 +88,7 @@ return [
             'description' => 'Descripció (es permet HTML)',
             'slug' => 'Slug URL',
             'status' => 'Estat',
+            'ends-at' => 'Data de finalització',
             'options' => 'Opcions',
             'options-hint' => 'Una opció per camp (calen almenys 2).',
             'options-min' => 'Calen com a mínim 2 opcions.',

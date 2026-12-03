@@ -88,6 +88,7 @@ return [
             'description' => 'Description (HTML allowed)',
             'slug' => 'URL Slug',
             'status' => 'Status',
+            'ends-at' => 'End date',
             'options' => 'Options',
             'options-hint' => 'One option per field (at least 2 required).',
             'options-min' => 'At least 2 options are required.',

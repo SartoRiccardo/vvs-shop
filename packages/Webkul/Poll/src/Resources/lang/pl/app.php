@@ -15,6 +15,9 @@ return [
             'not-you' => 'To nie ty?',
             'newsletter-checkbox' => 'Dodaj mnie do newslettera',
             'countdown-label' => 'Ankieta kończy się za',
+            'poll-ended' => 'Ankieta została zakończona. Oto wyniki!',
+
+            'winner' => 'Zwycięzca',
 
             'countdown' => [
                 'days' => 'Dni',
@@ -85,6 +88,7 @@ return [
             'description' => 'Opis (dozwolony HTML)',
             'slug' => 'Slug URL',
             'status' => 'Status',
+            'ends-at' => 'Data zakończenia',
             'options' => 'Opcje',
             'options-hint' => 'Jedna opcja na pole (wymagane co najmniej 2).',
             'options-min' => 'Wymagane są co najmniej 2 opcje.',

@@ -15,6 +15,9 @@ return [
             'not-you' => 'Ben jij het niet?',
             'newsletter-checkbox' => 'Voeg mij toe aan de nieuwsbrief',
             'countdown-label' => 'Peiling eindigt over',
+            'poll-ended' => 'Deze peiling is afgelopen. Hier zijn de resultaten!',
+
+            'winner' => 'Winnaar',
 
             'countdown' => [
                 'days' => 'Dagen',
@@ -85,6 +88,7 @@ return [
             'description' => 'Omschrijving (HTML toegestaan)',
             'slug' => 'URL-slug',
             'status' => 'Status',
+            'ends-at' => 'Einddatum',
             'options' => 'Opties',
             'options-hint' => 'Eén optie per veld (minimaal 2 verplicht).',
             'options-min' => 'Er zijn minimaal 2 opties vereist.',

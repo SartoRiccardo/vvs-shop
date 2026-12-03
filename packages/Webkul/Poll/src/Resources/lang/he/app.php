@@ -15,6 +15,9 @@ return [
             'not-you' => 'לא את/ה?',
             'newsletter-checkbox' => 'הוסיפו אותי לרשימת הניוזלטר',
             'countdown-label' => 'הסקר מסתיים בעוד',
+            'poll-ended' => 'הסקר הסתיים. הנה התוצאות!',
+
+            'winner' => 'מנצח',
 
             'countdown' => [
                 'days' => 'ימים',
@@ -85,6 +88,7 @@ return [
             'description' => 'תיאור (HTML מותר)',
             'slug' => 'כתובת URL מקוצרת',
             'status' => 'סטטוס',
+            'ends-at' => 'תאריך סיום',
             'options' => 'אפשרויות',
             'options-hint' => 'אפשרות אחת לכל שדה (נדרשות לפחות 2).',
             'options-min' => 'נדרשות לפחות 2 אפשרויות.',

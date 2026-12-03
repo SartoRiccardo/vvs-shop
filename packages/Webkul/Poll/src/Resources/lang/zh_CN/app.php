@@ -15,6 +15,9 @@ return [
             'not-you' => '不是您？',
             'newsletter-checkbox' => '将我加入邮件列表',
             'countdown-label' => '投票将在',
+            'poll-ended' => '投票已结束。以下是结果！',
+
+            'winner' => '获胜者',
 
             'countdown' => [
                 'days' => '天',
@@ -85,6 +88,7 @@ return [
             'description' => '描述（允许HTML）',
             'slug' => 'URL 别名',
             'status' => '状态',
+            'ends-at' => '结束日期',
             'options' => '选项',
             'options-hint' => '每个字段一个选项（至少需要2个）。',
             'options-min' => '至少需要2个选项。',

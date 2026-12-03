@@ -15,6 +15,9 @@ return [
             'not-you' => 'Ce n\'est pas vous ?',
             'newsletter-checkbox' => 'M\'ajouter à la newsletter',
             'countdown-label' => 'Le sondage se termine dans',
+            'poll-ended' => 'Ce sondage est terminé. Voici les résultats !',
+
+            'winner' => 'Vainqueur',
 
             'countdown' => [
                 'days' => 'Jours',
@@ -85,6 +88,7 @@ return [
             'description' => 'Description (HTML autorisé)',
             'slug' => 'Slug URL',
             'status' => 'Statut',
+            'ends-at' => 'Date de fin',
             'options' => 'Options',
             'options-hint' => 'Une option par champ (au moins 2 requis).',
             'options-min' => 'Au moins 2 options sont requises.',

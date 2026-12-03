@@ -15,6 +15,9 @@ return [
             'not-you' => 'আপনি নন?',
             'newsletter-checkbox' => 'নিউজলেটার তালিকায় আমাকে যোগ করুন',
             'countdown-label' => 'পোল শেষ হবে',
+            'poll-ended' => 'পোল শেষ হয়েছে। এখানে ফলাফল!',
+
+            'winner' => 'বিজয়ী',
 
             'countdown' => [
                 'days' => 'দিন',
@@ -85,6 +88,7 @@ return [
             'description' => 'বিবরণ (HTML অনুমোদিত)',
             'slug' => 'URL স্লাগ',
             'status' => 'স্থিতি',
+            'ends-at' => 'শেষ তারিখ',
             'options' => 'বিকল্প',
             'options-hint' => 'প্রতি ফিল্ডে একটি বিকল্প (কমপক্ষে ২টি প্রয়োজন)।',
             'options-min' => 'কমপক্ষে ২টি বিকল্প প্রয়োজন।',
