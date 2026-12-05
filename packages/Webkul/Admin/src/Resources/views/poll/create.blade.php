@@ -114,34 +114,7 @@
             </x-admin::tabs.item>
 
             <x-admin::tabs.item title="Options">
-                <div class="box-shadow mt-3.5 rounded bg-white p-4 dark:bg-gray-900">
-                    <x-admin::form.control-group class="!mb-0">
-                        <x-admin::form.control-group.label class="required">
-                            @lang('poll::app.admin.polls.options-hint')
-                        </x-admin::form.control-group.label>
-
-                        <x-admin::form.control-group.control
-                            type="textarea"
-                            name="options[]"
-                            :rows="2"
-                            :value="old('options.0')"
-                            :label="trans('poll::app.admin.polls.options')"
-                        />
-
-                        @for ($i = 1; $i < 6; $i++)
-                            <x-admin::form.control-group.control
-                                type="text"
-                                name="options[]"
-                                class="mt-2"
-                                :value="old('options.' . $i)"
-                                :label="trans('poll::app.admin.polls.options')"
-                            />
-                        @endfor
-
-                        <x-admin::form.control-group.error control-name="options.0" />
-                        <x-admin::form.control-group.error control-name="options.1" />
-                    </x-admin::form.control-group>
-                </div>
+                @include('admin::poll.options-editor', ['poll' => $poll ?? null])
             </x-admin::tabs.item>
 
             <x-admin::tabs.item title="Media">

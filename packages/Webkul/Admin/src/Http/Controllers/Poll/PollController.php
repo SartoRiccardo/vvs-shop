@@ -163,37 +163,107 @@ class PollController extends Controller
                 'required',
                 'array',
                 function ($attribute, $value, $fail) {
-                    if (count(array_filter(array_map('trim', (array) $value))) < 2) {
+                    $labels = collect($value ?? [])
+                        ->filter(fn ($option) => is_array($option))
+                        ->pluck('label')
+                        ->filter(fn ($label) => trim((string) $label) !== '');
+
+                    if ($labels->count() < 2) {
                         $fail(trans('poll::app.admin.polls.options-min'));
                     }
                 },
             ],
-            'options.*' => 'nullable|string|max:255',
+            'options.*.label' => 'nullable|string|max:255',
+            'options.*.result_html' => 'nullable|string',
             ...collect(Poll::COPY_COLUMNS)->mapWithKeys(fn ($column) => [$column => 'nullable|string|max:1000'])->all(),
         ];
     }
 
     /**
-     * Sync the poll options from the submitted labels.
-     * Existing options (matched by label) keep their id, so votes survive edits.
+     * Sync the poll options from the per-option panels. Panels carry their
+     * database id (existing options) or a "new…" prefix (created ones);
+     * checked remove boxes delete the option (its votes cascade with it).
      */
     private function syncOptions($poll): void
     {
-        $labels = collect(request()->input('options'))
-            ->map(fn ($label) => trim($label))
-            ->filter()
-            ->values();
+        $submitted = request()->input('options', []);
 
-        $existing = $poll->options->keyBy('label');
+        $keptIds = [];
 
-        $poll->options()->whereNotIn('label', $labels)->delete();
+        foreach ($submitted as $key => $data) {
+            if (! is_array($data)) {
+                continue;
+            }
 
-        $labels->each(function ($label, $index) use ($poll, $existing) {
-            $option = $existing->get($label);
+            $isNew = str_starts_with($key, 'new');
+            $label = trim($data['label'] ?? '');
 
-            $option
-                ? $option->update(['sort_order' => $index])
-                : $poll->options()->create(['label' => $label, 'sort_order' => $index]);
-        });
+            if (! $isNew) {
+                $option = $poll->options->firstWhere('id', (int) $key);
+
+                if (! $option) {
+                    continue;
+                }
+
+                if (request()->boolean("remove.$key")) {
+                    $option->delete();
+
+                    continue;
+                }
+
+                if (! $label) {
+                    continue;
+                }
+
+                $option->update([
+                    'label' => $label,
+                    'result_html' => $data['result_html'] ?? null,
+                ]);
+            } else {
+                if (! $label) {
+                    continue;
+                }
+
+                $option = $poll->options()->create([
+                    'label' => $label,
+                    'result_html' => $data['result_html'] ?? null,
+                    'sort_order' => $poll->options()->count(),
+                ]);
+            }
+
+            foreach (['image', 'image_happy', 'image_sad'] as $field) {
+                $this->uploadOptionImage($option, $key, $field);
+            }
+
+            $keptIds[] = $option->id;
+        }
+
+        // drop options that were removed from the submission entirely
+        $poll->options()->whereNotIn('id', $keptIds)->delete();
+    }
+
+    /**
+     * Store an uploaded asset for an option (converted to webp), replacing
+     * the previous file. Mirrors the category image handling.
+     */
+    private function uploadOptionImage($option, string $key, string $field): void
+    {
+        $fileKey = "options.$key.$field";
+
+        if (! request()->hasFile($fileKey)) {
+            return;
+        }
+
+        if ($option->{$field}) {
+            Storage::delete($option->{$field});
+        }
+
+        $encoded = image_manager()->read(request()->file($fileKey))->encodeByExtension('webp');
+
+        $option->{$field} = 'poll/'.$option->poll_id.'/'.$option->id.'/'.$field.'-'.Str::random(24).'.webp';
+
+        Storage::put($option->{$field}, (string) $encoded);
+
+        $option->save();
     }
 }
