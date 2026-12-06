@@ -165,8 +165,12 @@ class Poll extends Model implements PollContract
      */
     public function copy(string $field): string
     {
-        $key = self::COPY_KEY_MAP[$field] ?? str_replace('_', '-', $field);
+        // Empty strings count as "not set" — the admin form posts all copy
+        // fields, so cleared textareas blank the column instead of nulling it.
+        $value = $this->{$field};
 
-        return $this->{$field} ?? trans("poll::app.shop.poll.$key");
+        return ($value === null || $value === '')
+            ? trans('poll::app.shop.poll.'.(self::COPY_KEY_MAP[$field] ?? str_replace('_', '-', $field)))
+            : $value;
     }
 }
