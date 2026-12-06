@@ -407,4 +407,15 @@ return [
         'sort' => 13,
         'icon' => 'icon-image',
     ],
+
+    /**
+     * Polls.
+     */
+    [
+        'key' => 'polls',
+        'name' => 'poll::app.admin.menu.polls',
+        'route' => 'admin.polls.index',
+        'sort' => 14,
+        'icon' => 'icon-cms',
+    ],
 ];

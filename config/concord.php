@@ -21,6 +21,7 @@ return [
         Webkul\Attribute\Providers\ModuleServiceProvider::class,
         Webkul\BookingProduct\Providers\ModuleServiceProvider::class,
         Webkul\CMS\Providers\ModuleServiceProvider::class,
+        Webkul\Poll\Providers\ModuleServiceProvider::class,
         Webkul\CartRule\Providers\ModuleServiceProvider::class,
         Webkul\CatalogRule\Providers\ModuleServiceProvider::class,
         Webkul\Category\Providers\ModuleServiceProvider::class,

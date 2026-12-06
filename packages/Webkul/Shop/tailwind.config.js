@@ -19,6 +19,9 @@ module.exports = {
         "./src/Resources/**/*.blade.php",
         "./src/Resources/**/*.js",
 
+        // Poll package views (voting UI).
+        "../Poll/src/Resources/views/**/*.blade.php",
+
         // View overrides published to the app (e.g. resources/views/vendor/shop).
         "../../../resources/views/**/*.blade.php",
     ],
