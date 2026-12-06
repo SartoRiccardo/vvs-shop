@@ -24,6 +24,7 @@ class Poll extends Model implements PollContract
         'slug',
         'status',
         'ends_at',
+        'hide_from_seo',
         'countdown_label',
         'poll_ended',
 

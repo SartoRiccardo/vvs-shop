@@ -89,6 +89,7 @@ return [
             'slug' => 'URL Slug',
             'status' => 'Status',
             'ends-at' => 'End date',
+            'hide-from-seo' => 'Hide from search engines',
             'options' => 'Options',
             'options-hint' => 'One option per field (at least 2 required).',
             'options-min' => 'At least 2 options are required.',

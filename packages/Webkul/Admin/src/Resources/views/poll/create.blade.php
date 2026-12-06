@@ -97,6 +97,20 @@
                         <x-admin::form.control-group.error control-name="ends_at" />
                     </x-admin::form.control-group>
 
+                    <x-admin::form.control-group>
+                        <x-admin::form.control-group.label>
+                            @lang('poll::app.admin.polls.hide-from-seo')
+                        </x-admin::form.control-group.label>
+
+                        <x-admin::form.control-group.control
+                            type="switch"
+                            name="hide_from_seo"
+                            value="1"
+                            :label="trans('poll::app.admin.polls.hide-from-seo')"
+                            :checked="(bool) old('hide_from_seo', false))
+                        />
+                    </x-admin::form.control-group>
+
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.label>
                             @lang('poll::app.admin.polls.status')

@@ -1,5 +1,13 @@
 <!-- Page Layout -->
 <x-shop::layouts>
+    @if ($poll->hide_from_seo)
+        @push('meta')
+            <meta
+                name="robots"
+                content="noindex, nofollow"
+            >
+        @endpush
+    @endif
     <!-- Page Title -->
     <x-slot:title>
         {{ $poll->question }}
