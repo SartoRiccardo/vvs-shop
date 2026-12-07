@@ -188,7 +188,7 @@
                 </div>
 
                 <!-- Newsletter: below the poll, full width -->
-                <div class="relative">
+                <div class="relative" style="isolation: isolate">
                     @if ($countsDouble)
                         <p class="rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
                             {!! $poll->copy('newsletter_subscribed_note') !!}
@@ -199,7 +199,7 @@
                                 {{ $poll->copy('newsletter_question') }}
                             </p>
 
-                            <div class="flex flex-col gap-3">
+                            <div class="flex flex-col gap-3 max-md:mt-6">
                                 <div class="relative">
                                     <img
                                         id="newsletter-sad-peek"
@@ -208,7 +208,7 @@
                                         class="poll-peek"
                                     />
 
-                                    <label class="relative z-10 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 bg-white px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                                    <label class="relative z-10 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 bg-white px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue">
                                         <input
                                             type="radio"
                                             name="newsletter_choice"
@@ -265,6 +265,45 @@
                     // Polled + delegated: Vue re-renders replace the peek node on
                     // every validation pass, so nothing cached survives.
                     let peekState = null;
+                    let shaking = false;
+
+                    // Erratic shake: position-only random jitter around the
+                    // resting spot, ~50ms steps. rAF loop re-queries the node
+                    // every frame (Vue re-renders replace it) and self-stops
+                    // once the state moves off "no".
+                    const startShake = () => {
+                        if (shaking) {
+                            return;
+                        }
+
+                        shaking = true;
+
+                        let last = 0;
+                        const k = matchMedia('(max-width: 767.98px)').matches ? 0.8 : 1;
+
+                        const jitter = (now) => {
+                            const peek = document.getElementById('newsletter-sad-peek');
+
+                            if (! shaking || ! peek || peekState !== 'no') {
+                                shaking = false;
+
+                                if (peek) {
+                                    peek.style.transform = '';
+                                }
+
+                                return;
+                            }
+
+                            if (now - last >= 50) {
+                                last = now;
+                                peek.style.transform = `translate(${(Math.random() * 2 - 1) * 4 * k}px, ${(Math.random() * 2 - 1) * 3 * k}px)`;
+                            }
+
+                            requestAnimationFrame(jitter);
+                        };
+
+                        requestAnimationFrame(jitter);
+                    };
 
                     const syncPeek = () => {
                         const peek = document.getElementById('newsletter-sad-peek');
@@ -295,13 +334,16 @@
                             peek.src = sadUrl;
                         }
 
-                        peek.classList.toggle('opacity-0', state === 'none');
+                        // Hidden state parks the image fully behind the opaque
+                        // card (top: 0); the existing top transition makes it
+                        // rise out from below instead of just appearing.
+                        peek.classList.toggle('poll-peek-hidden', state === 'none');
 
                         if (peekState === state) {
                             return;
                         }
 
-                        peek.classList.remove('poll-peek-small', 'poll-peek-full', 'poll-peek-shake', 'poll-peek-squeeze');
+                        peek.classList.remove('poll-peek-hidden', 'poll-peek-small', 'poll-peek-full', 'poll-peek-squeeze');
 
                         if (state === 'small') {
                             peek.classList.add('poll-peek-small');
@@ -312,7 +354,8 @@
                         }
 
                         if (state === 'no') {
-                            peek.classList.add('poll-peek-full', 'poll-peek-shake');
+                            peek.classList.add('poll-peek-full');
+                            startShake();
                         }
 
                         if (state === 'yes') {
@@ -545,7 +588,7 @@
                         width: auto;
                         z-index: 0;
                         pointer-events: none;
-                        top: -1.25rem;
+                        top: -2.9rem;
                         transition: top .3s ease-out;
                     }
 
@@ -553,28 +596,33 @@
                         top: -4rem;
                     }
 
-                    .poll-peek-shake {
-                        animation: poll-peek-shake .45s ease-in-out infinite;
-                        transform-origin: bottom center;
+                    .poll-peek-hidden {
+                        top: 0;
+                    }
+
+                    /* Everything 80% of desktop on mobile. */
+                    @media (max-width: 767.98px) {
+                        .poll-peek {
+                            height: 3.6rem;
+                            top: -2.32rem;
+                            right: .6rem;
+                        }
+
+                        .poll-peek-full {
+                            top: -3.2rem;
+                        }
                     }
 
                     .poll-peek-squeeze {
-                        animation: poll-peek-squeeze .7s ease-out;
+                        animation: poll-peek-squeeze .5s ease-out;
                         transform-origin: bottom center;
                     }
 
-                    @keyframes poll-peek-shake {
-                        0%, 100% { transform: translateX(0); }
-                        20% { transform: translateX(-5px) rotate(-3deg); }
-                        40% { transform: translateX(5px) rotate(3deg); }
-                        60% { transform: translateX(-4px) rotate(-2deg); }
-                        80% { transform: translateX(4px) rotate(2deg); }
-                    }
-
+                    /* Release only: starts squashed, springs back with a
+                       slight overshoot. No buildup. */
                     @keyframes poll-peek-squeeze {
-                        0% { transform: scale(1, 1); }
-                        30% { transform: scale(1.15, 0.85); }
-                        55% { transform: scale(0.94, 1.08); }
+                        0% { transform: scale(1.2, 0.8); }
+                        55% { transform: scale(0.95, 1.06); }
                         100% { transform: scale(1, 1); }
                     }
 
