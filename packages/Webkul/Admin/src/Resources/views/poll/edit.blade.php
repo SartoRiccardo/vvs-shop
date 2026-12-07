@@ -111,7 +111,7 @@
                             name="hide_from_seo"
                             value="1"
                             :label="trans('poll::app.admin.polls.hide-from-seo')"
-                            :checked="(bool) old('hide_from_seo', $poll->hide_from_seo))
+                            :checked="(bool) old('hide_from_seo', $poll->hide_from_seo)"
                         />
                     </x-admin::form.control-group>
 

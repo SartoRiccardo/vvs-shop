@@ -4,6 +4,18 @@
         'image_happy' => 'Happy image',
         'image_sad' => 'Sad image',
     ];
+
+    // Weighted votes per option, so admins can see the current standing
+    // (even while the poll is running — results stay hidden from voters).
+    $voteSums = $poll->exists
+        ? \Webkul\Poll\Models\PollVote::query()
+            ->selectRaw('poll_option_id, SUM(weight) as total')
+            ->whereIn('poll_option_id', $poll->options->pluck('id'))
+            ->groupBy('poll_option_id')
+            ->pluck('total', 'poll_option_id')
+        : collect();
+
+    $maxVotes = $voteSums->max();
 @endphp
 
 {{-- One panel per existing option --}}
@@ -13,9 +25,20 @@
         data-option-id="{{ $option->id }}"
     >
         <div class="mb-3 flex items-center justify-between">
-            <p class="font-semibold text-gray-800 dark:text-white">
+            <p class="flex items-center gap-2 font-semibold text-gray-800 dark:text-white">
                 {{ $option->label }}
+
+                @if (($voteSums[$option->id] ?? 0) == $maxVotes && $maxVotes > 0)
+                    <span class="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">
+                        Leading
+                    </span>
+                @endif
             </p>
+
+            <div class="flex items-center gap-3">
+                <span class="text-sm text-gray-500">
+                    {{ $voteSums[$option->id] ?? 0 }} {{ trans('poll::app.admin.polls.datagrid.votes') }}
+                </span>
 
             <label class="flex cursor-pointer items-center gap-2 text-sm text-red-600">
                 <input
@@ -27,6 +50,7 @@
 
                 Remove
             </label>
+            </div>
         </div>
 
         <x-admin::form.control-group>
