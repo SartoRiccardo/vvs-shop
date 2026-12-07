@@ -194,38 +194,40 @@
                             {!! $poll->copy('newsletter_subscribed_note') !!}
                         </p>
                     @else
-                        <img
-                            id="newsletter-sad-peek"
-                            src=""
-                            alt=""
-                            class="poll-peek"
-                        />
-
                         <fieldset class="relative z-10 rounded-2xl border-2 border-gray-200 bg-white px-5 py-4">
                             <p class="mb-3 text-base font-medium text-gray-600">
                                 {{ $poll->copy('newsletter_question') }}
                             </p>
 
                             <div class="flex flex-col gap-3">
-                                <label class="relative z-10 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 bg-white px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
-                                    <input
-                                        type="radio"
-                                        name="newsletter_choice"
-                                        value="yes"
-                                        class="mt-1 h-4 w-4 shrink-0 accent-navyBlue"
-                                        required
+                                <div class="relative">
+                                    <img
+                                        id="newsletter-sad-peek"
+                                        src=""
+                                        alt=""
+                                        class="poll-peek"
                                     />
 
-                                    <span>
-                                        <span class="block text-base font-medium">
-                                            {{ $poll->copy('newsletter_yes') }}
-                                        </span>
+                                    <label class="relative z-10 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 bg-white px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                                        <input
+                                            type="radio"
+                                            name="newsletter_choice"
+                                            value="yes"
+                                            class="mt-1 h-4 w-4 shrink-0 accent-navyBlue"
+                                            required
+                                        />
 
-                                        <span class="mt-1 block text-sm text-gray-500">
-                                            {!! $poll->copy('newsletter_yes_note') !!}
+                                        <span>
+                                            <span class="block text-base font-medium">
+                                                {{ $poll->copy('newsletter_yes') }}
+                                            </span>
+
+                                            <span class="mt-1 block text-sm text-gray-500">
+                                                {!! $poll->copy('newsletter_yes_note') !!}
+                                            </span>
                                         </span>
-                                    </span>
-                                </label>
+                                    </label>
+                                </div>
 
                                 <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
                                     <input
@@ -533,31 +535,22 @@
                         font-style: italic;
                     }
 
-                    /* Sad/happy peek: anchored above the newsletter yes card,
-                       rising up from behind it. Strictly behind the card —
-                       the card's opaque background occludes the overlap. */
+                    /* Sad/happy peek: anchored to the yes card's top border,
+                       strictly behind it — the card's opaque background
+                       occludes the overlap. */
                     .poll-peek {
                         position: absolute;
                         right: .75rem;
-                        height: 7.5rem;
+                        height: 4.5rem;
                         width: auto;
                         z-index: 0;
                         pointer-events: none;
-                        --peek-top: 1rem;
-                        top: var(--peek-top);
+                        top: -1.25rem;
                         transition: top .3s ease-out;
                     }
 
-                    .poll-peek-small {
-                        --peek-top: -3.75rem;
-                    }
-
                     .poll-peek-full {
-                        --peek-top: -7.5rem;
-                    }
-
-                    .poll-peek-hidden {
-                        --peek-top: 1rem;
+                        top: -4rem;
                     }
 
                     .poll-peek-shake {
