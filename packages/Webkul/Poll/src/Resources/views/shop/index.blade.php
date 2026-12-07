@@ -205,7 +205,7 @@
                                         id="newsletter-sad-peek"
                                         src=""
                                         alt=""
-                                        class="pointer-events-none absolute -top-[76px] right-3 z-0 w-20 opacity-0 transition-opacity duration-300"
+                                        class="poll-peek"
                                     />
 
                                     <label class="relative z-10 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 bg-white px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
@@ -258,10 +258,10 @@
             </x-shop::form>
 
             @push('scripts')
-                <!-- The option's sad image peeks from behind the newsletter
-                     panel; grows to full when they pick yes (happy + squeeze)
-                     or no (sad + shaking). -->
                 <script type="module">
+                    // The selected option's character peeks from behind the
+                    // newsletter yes card: rises up on option select, fully out
+                    // + shaking on "no", happy + squeeze on "yes".
                     // Polled + delegated: Vue re-renders replace the peek node on
                     // every validation pass, so nothing cached survives.
                     let peekState = null;
@@ -276,30 +276,26 @@
                         const option = document.querySelector('input[name="option_id"]:checked');
                         const choice = document.querySelector('input[name="newsletter_choice"]:checked');
 
-                        if (! option || ! option.dataset.sad) {
-                            peek.classList.add('opacity-0');
+                        const state = ! option || ! option.dataset.sad
+                            ? 'none'
+                            : choice?.value === 'yes'
+                                ? 'yes'
+                                : choice?.value === 'no'
+                                    ? 'no'
+                                    : 'small';
 
-                            return;
-                        }
-
-                        const state = choice?.value === 'yes'
-                            ? 'yes'
-                            : choice?.value === 'no'
-                                ? 'no'
-                                : 'small';
-
-                        peek.classList.remove('opacity-0');
-
-                        const sadUrl = option.dataset.sad;
-                        const happyUrl = option.dataset.happy || sadUrl;
+                        const sadUrl = option?.dataset.sad;
+                        const happyUrl = option?.dataset.happy || sadUrl;
 
                         if (state === 'yes') {
                             if (peek.getAttribute('src') !== happyUrl) {
                                 peek.src = happyUrl;
                             }
-                        } else if (peek.getAttribute('src') !== sadUrl) {
+                        } else if (sadUrl && peek.getAttribute('src') !== sadUrl) {
                             peek.src = sadUrl;
                         }
+
+                        peek.classList.toggle('opacity-0', state === 'none');
 
                         if (peekState === state) {
                             return;
@@ -309,6 +305,10 @@
 
                         if (state === 'small') {
                             peek.classList.add('poll-peek-small');
+                        }
+
+                        if (state === 'full') {
+                            peek.classList.add('poll-peek-full');
                         }
 
                         if (state === 'no') {
@@ -535,24 +535,47 @@
                         font-style: italic;
                     }
 
-                    /* Sad/happy peek: anchored above the newsletter yes card. */
+                    /* Sad/happy peek: anchored above the newsletter yes card,
+                       rising up from behind it. Strictly behind the card —
+                       the card's opaque background occludes the overlap. */
                     .poll-peek {
-                        top: -1.75rem;
-                        transition: top .3s ease-out;
+                        position: absolute;
+                        right: .75rem;
+                        width: 5rem;
+                        z-index: 0;
+                        pointer-events: none;
+                        --peek-top: 1.5rem;
+                        top: var(--peek-top);
+                        animation: poll-peek-rise .4s ease-out forwards;
+                    }
+
+                    .poll-peek-small {
+                        --peek-top: -2.5rem;
                     }
 
                     .poll-peek-full {
-                        top: -5.25rem;
+                        --peek-top: -4.3rem;
+                    }
+
+                    .poll-peek-hidden {
+                        --peek-top: 1.5rem;
                     }
 
                     .poll-peek-shake {
-                        animation: poll-peek-shake .45s ease-in-out infinite;
+                        animation: poll-peek-rise .4s ease-out forwards,
+                            poll-peek-shake .45s ease-in-out .4s infinite;
                         transform-origin: bottom center;
                     }
 
                     .poll-peek-squeeze {
-                        animation: poll-peek-squeeze .7s ease-out;
+                        animation: poll-peek-rise .4s ease-out forwards,
+                            poll-peek-squeeze .7s ease-out .4s;
                         transform-origin: bottom center;
+                    }
+
+                    @keyframes poll-peek-rise {
+                        0% { top: 1.5rem; }
+                        100% { top: var(--peek-top); }
                     }
 
                     @keyframes poll-peek-shake {
@@ -570,12 +593,7 @@
                         100% { transform: scale(1, 1); }
                     }
 
-                    @media (prefers-reduced-motion: reduce) {
-                        .poll-peek-shake,
-                        .poll-peek-squeeze {
-                            animation: none;
-                        }
-                    }
+
                 </style>
             @endpush
 
