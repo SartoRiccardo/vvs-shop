@@ -194,39 +194,40 @@
                             {!! $poll->copy('newsletter_subscribed_note') !!}
                         </p>
                     @else
-                        <fieldset class="relative z-10 bg-white rounded-2xl border-2 border-gray-200 px-5 py-4">
-                            <img
-                                id="newsletter-sad-peek"
-                                src=""
-                                alt=""
-                                class="pointer-events-none absolute -top-[72px] right-3 z-0 w-20 opacity-0 transition-opacity duration-300"
-                            />
-
-                            <div class="relative z-10">
-                                <p class="mb-3 text-base font-medium text-gray-600">
-                                    {{ $poll->copy('newsletter_question') }}
-                                </p>
+                        <fieldset class="relative z-10 rounded-2xl border-2 border-gray-200 bg-white px-5 py-4">
+                            <p class="mb-3 text-base font-medium text-gray-600">
+                                {{ $poll->copy('newsletter_question') }}
+                            </p>
 
                             <div class="flex flex-col gap-3">
-                                <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
-                                    <input
-                                        type="radio"
-                                        name="newsletter_choice"
-                                        value="yes"
-                                        class="mt-1 h-4 w-4 shrink-0 accent-navyBlue"
-                                        required
+                                <div class="relative">
+                                    <img
+                                        id="newsletter-sad-peek"
+                                        src=""
+                                        alt=""
+                                        class="pointer-events-none absolute -top-[76px] right-3 z-0 w-20 opacity-0 transition-opacity duration-300"
                                     />
 
-                                    <span>
-                                        <span class="block text-base font-medium">
-                                            {{ $poll->copy('newsletter_yes') }}
-                                        </span>
+                                    <label class="relative z-10 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 bg-white px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                                        <input
+                                            type="radio"
+                                            name="newsletter_choice"
+                                            value="yes"
+                                            class="mt-1 h-4 w-4 shrink-0 accent-navyBlue"
+                                            required
+                                        />
 
-                                        <span class="mt-1 block text-sm text-gray-500">
-                                            {!! $poll->copy('newsletter_yes_note') !!}
+                                        <span>
+                                            <span class="block text-base font-medium">
+                                                {{ $poll->copy('newsletter_yes') }}
+                                            </span>
+
+                                            <span class="mt-1 block text-sm text-gray-500">
+                                                {!! $poll->copy('newsletter_yes_note') !!}
+                                            </span>
                                         </span>
-                                    </span>
-                                </label>
+                                    </label>
+                                </div>
 
                                 <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
                                     <input
@@ -256,31 +257,26 @@
                 />
             </x-shop::form>
 
-            @pushOnce('scripts')
+            @push('scripts')
                 <!-- The selected option's sad image peeks out of the newsletter panel. -->
                 <script type="module">
-                    document.addEventListener('DOMContentLoaded', () => {
+                    // Delegated on document so it survives Vue re-renders.
+                    document.addEventListener('change', (event) => {
+                        if (event.target.name !== 'option_id' || ! event.target.checked) {
+                            return;
+                        }
+
                         const peek = document.getElementById('newsletter-sad-peek');
 
-                        document.querySelectorAll('input[name="option_id"]').forEach((input) => {
-                            input.addEventListener('change', () => {
-                                if (! input.checked) {
-                                    return;
-                                }
+                        if (! peek || ! event.target.dataset.sad) {
+                            return;
+                        }
 
-                                const sadUrl = input.dataset.sad;
-
-                                if (sadUrl) {
-                                    peek.src = sadUrl;
-                                    peek.classList.remove('opacity-0');
-                                } else {
-                                    peek.classList.add('opacity-0');
-                                }
-                            });
-                        });
+                        peek.src = event.target.dataset.sad;
+                        peek.classList.remove('opacity-0');
                     });
                 </script>
-            @endPushOnce
+            @endpush
 
             @pushOnce('scripts')
                 <!-- Submit stays disabled until every radio group has a pick. -->
