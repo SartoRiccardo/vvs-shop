@@ -165,6 +165,7 @@
                                 type="radio"
                                 name="option_id"
                                 value="{{ $option->id }}"
+                                data-sad="{{ $option->image_sad ? asset('storage/'.$option->image_sad) : '' }}"
                                 class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                                 required
                             />
@@ -193,10 +194,18 @@
                             {!! $poll->copy('newsletter_subscribed_note') !!}
                         </p>
                     @else
-                        <fieldset>
-                            <p class="mb-3 text-base font-medium text-gray-600">
-                                {{ $poll->copy('newsletter_question') }}
-                            </p>
+                        <fieldset class="relative z-10 bg-white rounded-2xl border-2 border-gray-200 px-5 py-4">
+                            <img
+                                id="newsletter-sad-peek"
+                                src=""
+                                alt=""
+                                class="pointer-events-none absolute -top-[72px] right-3 z-0 w-20 opacity-0 transition-opacity duration-300"
+                            />
+
+                            <div class="relative z-10">
+                                <p class="mb-3 text-base font-medium text-gray-600">
+                                    {{ $poll->copy('newsletter_question') }}
+                                </p>
 
                             <div class="flex flex-col gap-3">
                                 <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
@@ -233,6 +242,8 @@
                                     </span>
                                 </label>
                             </div>
+
+                            </div>
                         </fieldset>
                     @endif
                 </div>
@@ -244,6 +255,32 @@
                     button-class="primary-button w-full !max-w-full py-3"
                 />
             </x-shop::form>
+
+            @pushOnce('scripts')
+                <!-- The selected option's sad image peeks out of the newsletter panel. -->
+                <script type="module">
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const peek = document.getElementById('newsletter-sad-peek');
+
+                        document.querySelectorAll('input[name="option_id"]').forEach((input) => {
+                            input.addEventListener('change', () => {
+                                if (! input.checked) {
+                                    return;
+                                }
+
+                                const sadUrl = input.dataset.sad;
+
+                                if (sadUrl) {
+                                    peek.src = sadUrl;
+                                    peek.classList.remove('opacity-0');
+                                } else {
+                                    peek.classList.add('opacity-0');
+                                }
+                            });
+                        });
+                    });
+                </script>
+            @endPushOnce
 
             @pushOnce('scripts')
                 <!-- Submit stays disabled until every radio group has a pick. -->
