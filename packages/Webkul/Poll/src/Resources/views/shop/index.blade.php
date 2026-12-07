@@ -253,28 +253,38 @@
                     id="poll-vote-submit"
                     button-type="submit"
                     :title="$poll->copy('submit_label')"
-                    button-class="primary-button w-full !max-w-full py-3"
+                    button-class="primary-button block w-full max-w-[340px] mx-auto mt-8 py-3"
                 />
             </x-shop::form>
 
             @push('scripts')
                 <!-- The selected option's sad image peeks out of the newsletter panel. -->
                 <script type="module">
-                    // Delegated on document so it survives Vue re-renders.
-                    document.addEventListener('change', (event) => {
-                        if (event.target.name !== 'option_id' || ! event.target.checked) {
-                            return;
-                        }
-
+                    // Polled + delegated: Vue re-renders replace the peek node on
+                    // every validation pass, so nothing cached survives.
+                    const syncPeek = () => {
                         const peek = document.getElementById('newsletter-sad-peek');
 
-                        if (! peek || ! event.target.dataset.sad) {
+                        if (! peek) {
                             return;
                         }
 
-                        peek.src = event.target.dataset.sad;
-                        peek.classList.remove('opacity-0');
-                    });
+                        const checked = document.querySelector('input[name="option_id"]:checked');
+
+                        if (checked && checked.dataset.sad) {
+                            if (peek.getAttribute('src') !== checked.dataset.sad) {
+                                peek.src = checked.dataset.sad;
+                            }
+
+                            peek.classList.remove('opacity-0');
+                        } else {
+                            peek.classList.add('opacity-0');
+                        }
+                    };
+
+                    document.addEventListener('change', syncPeek);
+                    setInterval(syncPeek, 300);
+                    syncPeek();
                 </script>
             @endpush
 
