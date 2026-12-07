@@ -258,10 +258,14 @@
             </x-shop::form>
 
             @push('scripts')
-                <!-- The selected option's sad image peeks out of the newsletter panel. -->
+                <!-- The option's sad image peeks from behind the newsletter
+                     panel; grows to full when they pick yes (happy + squeeze)
+                     or no (sad + shaking). -->
                 <script type="module">
                     // Polled + delegated: Vue re-renders replace the peek node on
                     // every validation pass, so nothing cached survives.
+                    let peekState = null;
+
                     const syncPeek = () => {
                         const peek = document.getElementById('newsletter-sad-peek');
 
@@ -269,17 +273,53 @@
                             return;
                         }
 
-                        const checked = document.querySelector('input[name="option_id"]:checked');
+                        const option = document.querySelector('input[name="option_id"]:checked');
+                        const choice = document.querySelector('input[name="newsletter_choice"]:checked');
 
-                        if (checked && checked.dataset.sad) {
-                            if (peek.getAttribute('src') !== checked.dataset.sad) {
-                                peek.src = checked.dataset.sad;
-                            }
-
-                            peek.classList.remove('opacity-0');
-                        } else {
+                        if (! option || ! option.dataset.sad) {
                             peek.classList.add('opacity-0');
+
+                            return;
                         }
+
+                        const state = choice?.value === 'yes'
+                            ? 'yes'
+                            : choice?.value === 'no'
+                                ? 'no'
+                                : 'small';
+
+                        peek.classList.remove('opacity-0');
+
+                        const sadUrl = option.dataset.sad;
+                        const happyUrl = option.dataset.happy || sadUrl;
+
+                        if (state === 'yes') {
+                            if (peek.getAttribute('src') !== happyUrl) {
+                                peek.src = happyUrl;
+                            }
+                        } else if (peek.getAttribute('src') !== sadUrl) {
+                            peek.src = sadUrl;
+                        }
+
+                        if (peekState === state) {
+                            return;
+                        }
+
+                        peek.classList.remove('poll-peek-small', 'poll-peek-full', 'poll-peek-shake', 'poll-peek-squeeze');
+
+                        if (state === 'small') {
+                            peek.classList.add('poll-peek-small');
+                        }
+
+                        if (state === 'no') {
+                            peek.classList.add('poll-peek-full', 'poll-peek-shake');
+                        }
+
+                        if (state === 'yes') {
+                            peek.classList.add('poll-peek-full', 'poll-peek-squeeze');
+                        }
+
+                        peekState = state;
                     };
 
                     document.addEventListener('change', syncPeek);
@@ -495,7 +535,47 @@
                         font-style: italic;
                     }
 
+                    /* Sad/happy peek: anchored above the newsletter yes card. */
+                    .poll-peek {
+                        top: -1.75rem;
+                        transition: top .3s ease-out;
+                    }
 
+                    .poll-peek-full {
+                        top: -5.25rem;
+                    }
+
+                    .poll-peek-shake {
+                        animation: poll-peek-shake .45s ease-in-out infinite;
+                        transform-origin: bottom center;
+                    }
+
+                    .poll-peek-squeeze {
+                        animation: poll-peek-squeeze .7s ease-out;
+                        transform-origin: bottom center;
+                    }
+
+                    @keyframes poll-peek-shake {
+                        0%, 100% { transform: translateX(0); }
+                        20% { transform: translateX(-5px) rotate(-3deg); }
+                        40% { transform: translateX(5px) rotate(3deg); }
+                        60% { transform: translateX(-4px) rotate(-2deg); }
+                        80% { transform: translateX(4px) rotate(2deg); }
+                    }
+
+                    @keyframes poll-peek-squeeze {
+                        0% { transform: scale(1, 1); }
+                        30% { transform: scale(1.15, 0.85); }
+                        55% { transform: scale(0.94, 1.08); }
+                        100% { transform: scale(1, 1); }
+                    }
+
+                    @media (prefers-reduced-motion: reduce) {
+                        .poll-peek-shake,
+                        .poll-peek-squeeze {
+                            animation: none;
+                        }
+                    }
                 </style>
             @endpush
 
