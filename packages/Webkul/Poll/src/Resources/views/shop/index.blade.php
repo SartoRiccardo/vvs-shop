@@ -188,46 +188,44 @@
                 </div>
 
                 <!-- Newsletter: below the poll, full width -->
-                <div>
+                <div class="relative">
                     @if ($countsDouble)
                         <p class="rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
                             {!! $poll->copy('newsletter_subscribed_note') !!}
                         </p>
                     @else
+                        <img
+                            id="newsletter-sad-peek"
+                            src=""
+                            alt=""
+                            class="poll-peek"
+                        />
+
                         <fieldset class="relative z-10 rounded-2xl border-2 border-gray-200 bg-white px-5 py-4">
                             <p class="mb-3 text-base font-medium text-gray-600">
                                 {{ $poll->copy('newsletter_question') }}
                             </p>
 
                             <div class="flex flex-col gap-3">
-                                <div class="relative">
-                                    <img
-                                        id="newsletter-sad-peek"
-                                        src=""
-                                        alt=""
-                                        class="poll-peek"
+                                <label class="relative z-10 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 bg-white px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
+                                    <input
+                                        type="radio"
+                                        name="newsletter_choice"
+                                        value="yes"
+                                        class="mt-1 h-4 w-4 shrink-0 accent-navyBlue"
+                                        required
                                     />
 
-                                    <label class="relative z-10 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 bg-white px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
-                                        <input
-                                            type="radio"
-                                            name="newsletter_choice"
-                                            value="yes"
-                                            class="mt-1 h-4 w-4 shrink-0 accent-navyBlue"
-                                            required
-                                        />
-
-                                        <span>
-                                            <span class="block text-base font-medium">
-                                                {{ $poll->copy('newsletter_yes') }}
-                                            </span>
-
-                                            <span class="mt-1 block text-sm text-gray-500">
-                                                {!! $poll->copy('newsletter_yes_note') !!}
-                                            </span>
+                                    <span>
+                                        <span class="block text-base font-medium">
+                                            {{ $poll->copy('newsletter_yes') }}
                                         </span>
-                                    </label>
-                                </div>
+
+                                        <span class="mt-1 block text-sm text-gray-500">
+                                            {!! $poll->copy('newsletter_yes_note') !!}
+                                        </span>
+                                    </span>
+                                </label>
 
                                 <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue has-[:checked]:bg-navyBlue/5">
                                     <input
@@ -541,41 +539,35 @@
                     .poll-peek {
                         position: absolute;
                         right: .75rem;
-                        width: 5rem;
+                        height: 7.5rem;
+                        width: auto;
                         z-index: 0;
                         pointer-events: none;
-                        --peek-top: 1.5rem;
+                        --peek-top: 1rem;
                         top: var(--peek-top);
-                        animation: poll-peek-rise .4s ease-out forwards;
+                        transition: top .3s ease-out;
                     }
 
                     .poll-peek-small {
-                        --peek-top: -2.5rem;
+                        --peek-top: -3.75rem;
                     }
 
                     .poll-peek-full {
-                        --peek-top: -4.3rem;
+                        --peek-top: -7.5rem;
                     }
 
                     .poll-peek-hidden {
-                        --peek-top: 1.5rem;
+                        --peek-top: 1rem;
                     }
 
                     .poll-peek-shake {
-                        animation: poll-peek-rise .4s ease-out forwards,
-                            poll-peek-shake .45s ease-in-out .4s infinite;
+                        animation: poll-peek-shake .45s ease-in-out infinite;
                         transform-origin: bottom center;
                     }
 
                     .poll-peek-squeeze {
-                        animation: poll-peek-rise .4s ease-out forwards,
-                            poll-peek-squeeze .7s ease-out .4s;
+                        animation: poll-peek-squeeze .7s ease-out;
                         transform-origin: bottom center;
-                    }
-
-                    @keyframes poll-peek-rise {
-                        0% { top: 1.5rem; }
-                        100% { top: var(--peek-top); }
                     }
 
                     @keyframes poll-peek-shake {
