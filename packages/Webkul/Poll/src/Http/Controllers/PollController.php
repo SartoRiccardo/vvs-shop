@@ -260,20 +260,20 @@ class PollController extends Controller
         } catch (\Throwable $e) {
             session()->flash('error', $this->copyFor($poll, 'oauth_failed'));
 
-            return redirect()->route('shop.poll.view', $slug ?? '');
+            return $slug ? redirect()->route('shop.poll.view', $slug) : redirect('/');
         }
 
         if (! $email = $providerUser->getEmail()) {
             session()->flash('error', $this->copyFor($poll, 'oauth_no_email'));
 
-            return redirect()->route('shop.poll.view', $slug ?? '');
+            return $slug ? redirect()->route('shop.poll.view', $slug) : redirect('/');
         }
 
         session([self::VERIFIED_EMAIL_KEY => strtolower($email)]);
 
         session()->flash('success', $this->copyFor($poll, 'email_verified'));
 
-        return redirect()->route('shop.poll.view', $slug ?? '');
+        return $slug ? redirect()->route('shop.poll.view', $slug) : redirect('/');
     }
 
     /**
