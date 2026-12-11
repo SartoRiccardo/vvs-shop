@@ -646,15 +646,14 @@
                     }
 
                     /* Clapping hands: a palm-to-palm pair right beside the
-                       peeking character, on top of the yes card (z-20) while
-                       the character stays behind it. Hidden unless
-                       .poll-hands-on. X-axis only: the current placement is
-                       the clap frame; hands snap outward (linear, fast) and
-                       recoil back (ease-out). The right hand mirrors the same
+                       peeking character, on top of the yes card (z-20). Hidden
+                       unless .poll-hands-on. The clap snaps outward+down
+                       (linear, fast) and recoils with a bottom-anchored
+                       squash and ease-out. The right hand mirrors the same
                        asset, so its keyframe bakes the flip. */
                     .poll-hand {
                         position: absolute;
-                        top: -1rem;
+                        top: -1.25rem;
                         height: 1.45rem;
                         width: auto;
                         z-index: 20;
@@ -674,22 +673,34 @@
 
                     .poll-hands-on .poll-hand {
                         opacity: 1;
+                        /* bottom origin: anchors the clap-frame squish without
+                           disturbing the mirrored flip (x-center) or the
+                           rotation chain (carries its own pivot) */
+                        transform-origin: 50% 100%;
                         animation: poll-clap .15s infinite;
                     }
 
+                    /* Leading scale() = the squish: hands squash slightly
+                       upward at the clap frame, bottom pinned. */
                     @keyframes poll-clap {
                         0% {
-                            transform: translateX(.25rem) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
+                            transform: translateX(.25rem) translateY(.1rem) scale(1, 1) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
                             animation-timing-function: linear;
                         }
 
-                        25% {
-                            transform: translateX(0) translate(-50%, 100%) rotate(0deg) translate(50%, -100%);
+                        /* clap reached… */
+                        20% {
+                            transform: translateX(0) translateY(0) scale(1.12, .75) translate(-50%, 100%) rotate(0deg) translate(50%, -100%);
+                        }
+
+                        /* …held briefly so the squish reads, then recoil */
+                        50% {
+                            transform: translateX(0) translateY(0) scale(1.12, .75) translate(-50%, 100%) rotate(0deg) translate(50%, -100%);
                             animation-timing-function: cubic-bezier(.16, 1, .3, 1);
                         }
 
                         100% {
-                            transform: translateX(.25rem) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
+                            transform: translateX(.25rem) translateY(.1rem) scale(1, 1) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
                         }
                     }
 
@@ -699,24 +710,28 @@
 
                     @keyframes poll-clap-mirrored {
                         0% {
-                            transform: scaleX(-1) translateX(.25rem) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
+                            transform: scaleX(-1) translateX(.25rem) translateY(.1rem) scale(1, 1) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
                             animation-timing-function: linear;
                         }
 
-                        25% {
-                            transform: scaleX(-1) translateX(0) translate(-50%, 100%) rotate(0deg) translate(50%, -100%);
+                        20% {
+                            transform: scaleX(-1) translateX(0) translateY(0) scale(1.12, .75) translate(-50%, 100%) rotate(0deg) translate(50%, -100%);
+                        }
+
+                        50% {
+                            transform: scaleX(-1) translateX(0) translateY(0) scale(1.12, .75) translate(-50%, 100%) rotate(0deg) translate(50%, -100%);
                             animation-timing-function: cubic-bezier(.16, 1, .3, 1);
                         }
 
                         100% {
-                            transform: scaleX(-1) translateX(.25rem) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
+                            transform: scaleX(-1) translateX(.25rem) translateY(.1rem) scale(1, 1) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
                         }
                     }
 
                     @media (max-width: 767.98px) {
                         .poll-hand {
                             height: 1.15rem;
-                            top: -.8rem;
+                            top: -1rem;
                         }
 
                         .poll-hand-left {
