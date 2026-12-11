@@ -646,30 +646,23 @@
                     }
 
                     /* Clapping hands: a palm-to-palm pair right beside the
-                       peeking character, wrists tucked behind the card like
-                       hers are. Hidden unless .poll-hands-on. X-axis only:
-                       the current placement is the clap frame; hands snap
-                       outward (linear, fast) and recoil back (ease-out).
-                       The right hand mirrors the same asset, so its keyframe
-                       bakes the flip. */
+                       peeking character, on top of the yes card (z-20) while
+                       the character stays behind it. Hidden unless
+                       .poll-hands-on. X-axis only: the current placement is
+                       the clap frame; hands snap outward (linear, fast) and
+                       recoil back (ease-out). The right hand mirrors the same
+                       asset, so its keyframe bakes the flip. */
                     .poll-hand {
                         position: absolute;
-                        top: -1.25rem;
+                        top: -1rem;
                         height: 1.45rem;
                         width: auto;
-                        z-index: 0;
+                        z-index: 20;
                         pointer-events: none;
                         opacity: 0;
                         transition: opacity .15s ease-out;
                     }
 
-                    /* Rotation pivots on each hand's seam-side bottom corner
-                       (the viewer-left hand's visual bottom-right). The pivot
-                       is baked into the transform chain — NOT transform-origin,
-                       which would also move the mirrored hand's flip and
-                       shift the whole pair. Percentages are box-relative, so
-                       no pixel math: translate(±50/100%, 100%) jumps to the
-                       corner, rotate, jump back. */
                     .poll-hand-left {
                         right: 2.6rem;
                     }
@@ -684,9 +677,6 @@
                         animation: poll-clap .15s infinite;
                     }
 
-                    /* 0→25% is the clap: linear, fast. 25→100% is the recoil:
-                       ease-out. Mirrored hand flips X, so the same offsets
-                       move it visually outward. */
                     @keyframes poll-clap {
                         0% {
                             transform: translateX(.25rem) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
@@ -709,24 +699,24 @@
 
                     @keyframes poll-clap-mirrored {
                         0% {
-                            transform: scaleX(-1) translateX(.25rem) translate(100%, 100%) rotate(15deg) translate(-100%, -100%);
+                            transform: scaleX(-1) translateX(.25rem) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
                             animation-timing-function: linear;
                         }
 
                         25% {
-                            transform: scaleX(-1) translateX(0) translate(100%, 100%) rotate(0deg) translate(-100%, -100%);
+                            transform: scaleX(-1) translateX(0) translate(-50%, 100%) rotate(0deg) translate(50%, -100%);
                             animation-timing-function: cubic-bezier(.16, 1, .3, 1);
                         }
 
                         100% {
-                            transform: scaleX(-1) translateX(.25rem) translate(100%, 100%) rotate(15deg) translate(-100%, -100%);
+                            transform: scaleX(-1) translateX(.25rem) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
                         }
                     }
 
                     @media (max-width: 767.98px) {
                         .poll-hand {
                             height: 1.15rem;
-                            top: -1rem;
+                            top: -.8rem;
                         }
 
                         .poll-hand-left {
