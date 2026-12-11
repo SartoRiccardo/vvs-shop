@@ -741,6 +741,7 @@
                         .poll-hand-right {
                             right: 3.7rem;
                         }
+
                     }
 
                     /* Release only: starts squashed, springs back with a
