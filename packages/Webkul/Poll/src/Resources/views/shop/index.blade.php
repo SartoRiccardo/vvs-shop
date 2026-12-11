@@ -208,6 +208,26 @@
                                         class="poll-peek"
                                     />
 
+                                    <!-- Clapping hands: only on the yes state, tied
+                                       to the happy peek. Right hand is the same
+                                       asset mirrored in CSS. -->
+                                    <div
+                                        id="newsletter-hands"
+                                        aria-hidden="true"
+                                    >
+                                        <img
+                                            src="{{ bagisto_asset('images/hands/hand-left.png') }}"
+                                            alt=""
+                                            class="poll-hand poll-hand-left"
+                                        />
+
+                                        <img
+                                            src="{{ bagisto_asset('images/hands/hand-left.png') }}"
+                                            alt=""
+                                            class="poll-hand poll-hand-right"
+                                        />
+                                    </div>
+
                                     <label class="relative z-10 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 bg-white px-5 py-4 transition-all hover:border-navyBlue has-[:checked]:border-navyBlue">
                                         <input
                                             type="radio"
@@ -338,6 +358,13 @@
                         // card (top: 0); the existing top transition makes it
                         // rise out from below instead of just appearing.
                         peek.classList.toggle('poll-peek-hidden', state === 'none');
+
+                        // Hands clap only on the happy (yes) state.
+                        const hands = document.getElementById('newsletter-hands');
+
+                        if (hands) {
+                            hands.classList.toggle('poll-hands-on', state === 'yes');
+                        }
 
                         if (peekState === state) {
                             return;
@@ -616,6 +643,57 @@
                     .poll-peek-squeeze {
                         animation: poll-peek-squeeze .5s ease-out;
                         transform-origin: bottom center;
+                    }
+
+                    /* Clapping hands: flanking the yes card's top border,
+                       palms facing each other. Hidden unless .poll-hands-on.
+                       The clap is a fast inward/outward rotate around the
+                       wrist; the right hand mirrors the same asset. */
+                    .poll-hand {
+                        position: absolute;
+                        top: -2.8rem;
+                        height: 3.2rem;
+                        width: auto;
+                        z-index: 20;
+                        pointer-events: none;
+                        transform-origin: 50% 85%;
+                        opacity: 0;
+                        transition: opacity .15s ease-out;
+                    }
+
+                    .poll-hand-left {
+                        left: 22%;
+                    }
+
+                    .poll-hand-right {
+                        right: 22%;
+                        transform: scaleX(-1);
+                    }
+
+                    .poll-hands-on .poll-hand {
+                        opacity: 1;
+                        animation: poll-clap .22s ease-in-out infinite alternate;
+                    }
+
+                    @keyframes poll-clap {
+                        from { transform: rotate(16deg); }
+                        to   { transform: rotate(-10deg); }
+                    }
+
+                    .poll-hands-on .poll-hand-right {
+                        animation-name: poll-clap-mirrored;
+                    }
+
+                    @keyframes poll-clap-mirrored {
+                        from { transform: scaleX(-1) rotate(16deg); }
+                        to   { transform: scaleX(-1) rotate(-10deg); }
+                    }
+
+                    @media (max-width: 767.98px) {
+                        .poll-hand {
+                            height: 2.6rem;
+                            top: -2.24rem;
+                        }
                     }
 
                     /* Release only: starts squashed, springs back with a
