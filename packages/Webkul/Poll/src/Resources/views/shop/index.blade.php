@@ -216,13 +216,13 @@
                                         aria-hidden="true"
                                     >
                                         <img
-                                            src="{{ bagisto_asset('images/hands/hand-left.png') }}"
+                                            src="{{ asset('themes/shop/default/images/hands/hand-left.png') }}"
                                             alt=""
                                             class="poll-hand poll-hand-left"
                                         />
 
                                         <img
-                                            src="{{ bagisto_asset('images/hands/hand-left.png') }}"
+                                            src="{{ asset('themes/shop/default/images/hands/hand-left.png') }}"
                                             alt=""
                                             class="poll-hand poll-hand-right"
                                         />
@@ -645,39 +645,62 @@
                         transform-origin: bottom center;
                     }
 
-                    /* Clapping hands: flanking the yes card's top border,
-                       palms facing each other. Hidden unless .poll-hands-on.
-                       The clap is a fast inward/outward rotate around the
-                       wrist; the right hand mirrors the same asset. */
+                    /* Clapping hands: a palm-to-palm pair right beside the
+                       peeking character, wrists tucked behind the card like
+                       hers are. Hidden unless .poll-hands-on. X-axis only:
+                       the current placement is the clap frame; hands snap
+                       outward (linear, fast) and recoil back (ease-out).
+                       The right hand mirrors the same asset, so its keyframe
+                       bakes the flip. */
                     .poll-hand {
                         position: absolute;
-                        top: -2.8rem;
-                        height: 3.2rem;
+                        top: -1.25rem;
+                        height: 1.45rem;
                         width: auto;
-                        z-index: 20;
+                        z-index: 0;
                         pointer-events: none;
-                        transform-origin: 50% 85%;
                         opacity: 0;
                         transition: opacity .15s ease-out;
                     }
 
+                    /* Rotation pivots on each hand's seam-side bottom corner
+                       (the viewer-left hand's visual bottom-right). The pivot
+                       is baked into the transform chain — NOT transform-origin,
+                       which would also move the mirrored hand's flip and
+                       shift the whole pair. Percentages are box-relative, so
+                       no pixel math: translate(±50/100%, 100%) jumps to the
+                       corner, rotate, jump back. */
                     .poll-hand-left {
-                        left: 22%;
+                        right: 2.6rem;
                     }
 
                     .poll-hand-right {
-                        right: 22%;
+                        right: 3.3rem;
                         transform: scaleX(-1);
                     }
 
                     .poll-hands-on .poll-hand {
                         opacity: 1;
-                        animation: poll-clap .22s ease-in-out infinite alternate;
+                        animation: poll-clap .15s infinite;
                     }
 
+                    /* 0→25% is the clap: linear, fast. 25→100% is the recoil:
+                       ease-out. Mirrored hand flips X, so the same offsets
+                       move it visually outward. */
                     @keyframes poll-clap {
-                        from { transform: rotate(16deg); }
-                        to   { transform: rotate(-10deg); }
+                        0% {
+                            transform: translateX(.25rem) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
+                            animation-timing-function: linear;
+                        }
+
+                        25% {
+                            transform: translateX(0) translate(-50%, 100%) rotate(0deg) translate(50%, -100%);
+                            animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+                        }
+
+                        100% {
+                            transform: translateX(.25rem) translate(-50%, 100%) rotate(15deg) translate(50%, -100%);
+                        }
                     }
 
                     .poll-hands-on .poll-hand-right {
@@ -685,14 +708,33 @@
                     }
 
                     @keyframes poll-clap-mirrored {
-                        from { transform: scaleX(-1) rotate(16deg); }
-                        to   { transform: scaleX(-1) rotate(-10deg); }
+                        0% {
+                            transform: scaleX(-1) translateX(.25rem) translate(100%, 100%) rotate(15deg) translate(-100%, -100%);
+                            animation-timing-function: linear;
+                        }
+
+                        25% {
+                            transform: scaleX(-1) translateX(0) translate(100%, 100%) rotate(0deg) translate(-100%, -100%);
+                            animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+                        }
+
+                        100% {
+                            transform: scaleX(-1) translateX(.25rem) translate(100%, 100%) rotate(15deg) translate(-100%, -100%);
+                        }
                     }
 
                     @media (max-width: 767.98px) {
                         .poll-hand {
-                            height: 2.6rem;
-                            top: -2.24rem;
+                            height: 1.15rem;
+                            top: -1rem;
+                        }
+
+                        .poll-hand-left {
+                            right: 3rem;
+                        }
+
+                        .poll-hand-right {
+                            right: 3.7rem;
                         }
                     }
 
