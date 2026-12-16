@@ -89,7 +89,18 @@
                 @endforeach
             </div>
 
-            <!-- Newsletter plug after the results, always shown -->
+            <!-- Newsletter plug after the results; subscribers get a
+               browse button (per-poll url/label, defaults below) -->
+            @if ($subscribed)
+                <div class="mt-10 text-center">
+                    <a
+                        href="{{ $poll->browse_url ?: 'https://smallplushies.com/touhou-project' }}"
+                        class="primary-button"
+                    >
+                        {{ $poll->browse_label ?: 'Browse Plushies' }}
+                    </a>
+                </div>
+            @else
             <div class="poll-newsletter-plug mx-auto mt-10 max-w-[760px] rounded-2xl bg-black/5 px-8 py-10 text-center max-sm:px-4 max-sm:py-6">
                 <h2 class="italic text-navyBlue">
                     {{ $poll->copy('newsletter_plug_title') }}
@@ -101,28 +112,45 @@
 
                 <x-shop::newsletter class="mx-auto mt-6 !w-[600px] max-w-full" />
             </div>
+            @endif
         @elseif ($voted)
             <!-- Already voted: personalized reveal, no results shown to anyone -->
-            <p class="mb-4 text-base font-medium text-green-600">
-                {{ $poll->copy('vote_registered') }}
-            </p>
 
                 @include('poll::shop.partials.countdown')
 
-            @if ($votedOption?->result_html)
-                <div class="poll-reveal mx-auto max-w-[820px]">
-                    {!! $votedOption->result_html !!}
-                </div>
-            @elseif ($revealImage = $votedOption?->image)
-                <div class="poll-reveal mx-auto max-w-[820px]">
+            <!-- Reveal: the character's photo, then its per-option custom
+               line, then the generic confirmation last. -->
+            <div class="poll-reveal mx-auto max-w-[820px]">
+                @if ($revealImage = $votedOption?->image_win ?: $votedOption?->image)
                     <img src="{{ asset('storage/'.$revealImage) }}" alt="{{ $votedOption->label }}" />
+                @endif
+
+                @if ($votedOption?->result_html)
+                    <div class="mt-4 text-center text-lg italic">
+                        {!! $votedOption->result_html !!}
+                    </div>
+                @endif
+            </div>
+
+            <p class="mt-6 text-center text-base font-medium text-green-600">
+                {{ $poll->copy('vote_registered') }}
+            </p>
+
+
+
+
+            <!-- Newsletter plug after the reveal; subscribers get the
+               browse button instead -->
+            @if ($subscribed)
+                <div class="mt-8 text-center">
+                    <a
+                        href="{{ $poll->browse_url ?: 'https://smallplushies.com/touhou-project' }}"
+                        class="primary-button"
+                    >
+                        {{ $poll->browse_label ?: 'Browse Plushies' }}
+                    </a>
                 </div>
-            @endif
-
-
-
-
-            <!-- Newsletter plug after the reveal, always shown -->
+            @else
             <div class="poll-newsletter-plug mx-auto mt-8 max-w-[760px] rounded-2xl bg-black/5 px-8 py-10 text-center max-sm:px-4 max-sm:py-6">
                 <h2 class="italic text-navyBlue">
                     {{ $poll->copy('newsletter_plug_title') }}
@@ -134,6 +162,7 @@
 
                 <x-shop::newsletter class="mx-auto mt-6 !w-[600px] max-w-full" />
             </div>
+            @endif
         @elseif ($voterEmail)
             <!-- Verified: vote form -->
             <p class="mb-4 mt-6 max-w-[720px] text-sm text-gray-600">

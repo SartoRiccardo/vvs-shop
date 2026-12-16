@@ -218,7 +218,7 @@ class LocalApiController extends BaseController
 
         request()->validate([
             'file' => 'required|image|mimes:png,jpg,jpeg,webp|max:2048',
-            'slot' => ['required', 'regex:/^(poll|option-\d+:(image|happy|sad))$/'],
+            'slot' => ['required', 'regex:/^(poll|option-\d+:(image|happy|sad|win))$/'],
         ]);
 
         $slot = request()->input('slot');
@@ -226,21 +226,51 @@ class LocalApiController extends BaseController
 
         if ($slot === 'poll') {
             $path = request()->file('file')->storeAs("poll/{$id}", "poll.{$ext}", 'public');
+            $this->stripExifOrientation($path);
             $poll->update(['image' => $path]);
         } else {
             [$optionPart, $slotName] = explode(':', $slot);
             $optionId = substr($optionPart, strlen('option-'));
 
-            // slot name → actual column (happy/sad are image_happy/image_sad)
-            $column = in_array($slotName, ['happy', 'sad']) ? "image_{$slotName}" : 'image';
+            // slot name → actual column (happy/sad/win are image_happy/image_sad/image_win)
+            $column = in_array($slotName, ['happy', 'sad', 'win']) ? "image_{$slotName}" : 'image';
 
             $option = $poll->options()->findOrFail($optionId);
 
             $path = request()->file('file')->storeAs("poll/{$id}", "option-{$optionId}-{$slotName}.{$ext}", 'public');
+            $this->stripExifOrientation($path);
             $option->update([$column => $path]);
         }
 
         return response()->json(['path' => $path]);
+    }
+
+    /**
+     * Remove the APP1 Exif block from a stored JPEG. iPhone photos carry
+     * EXIF orientation tags; sips (and the browser) then rotate the already
+     * rotated pixels a second time. We bake orientation into the pixels
+     * upstream, so the tag is only ever a lie — drop it.
+     */
+    private function stripExifOrientation(string $path): void
+    {
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
+        if (! in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['jpg', 'jpeg'])) {
+            return;
+        }
+
+        $data = $disk->get($path);
+
+        $i = strpos($data, "Exif\x00\x00");
+
+        if ($i === false || $i < 4) {
+            return;
+        }
+
+        $segLen = unpack('n', substr($data, $i - 2, 2))[1];
+        $data = substr($data, 0, $i - 4).substr($data, $i - 4 + 2 + $segLen);
+
+        $disk->put($path, $data);
     }
 
     /**
@@ -325,6 +355,35 @@ class LocalApiController extends BaseController
             'template' => ['id' => $template->id, 'name' => $template->name],
             'event' => ['id' => $event->id],
             'campaign' => ['id' => $campaign->id, 'name' => $campaign->name],
+        ], 201);
+    }
+
+    /**
+     * Upload an image for newsletters/pages: POST media/upload (multipart)
+     * {file, name?} — stored at storage/newsletter/{name or hash}.{ext},
+     * returns the absolute URL to reference from email templates.
+     */
+    public function uploadMedia()
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        request()->validate([
+            'file' => 'required|image|mimes:png,jpg,jpeg,webp|max:4096',
+            'name' => 'string|regex:/^[a-z0-9-]+$/',
+        ]);
+
+        $file = request()->file('file');
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+        $name = request()->input('name') ?: sha1_file($file->getRealPath());
+
+        $path = $file->storeAs('newsletter', "{$name}.{$ext}", 'public');
+        $this->stripExifOrientation($path);
+
+        return response()->json([
+            'path' => $path,
+            'url' => rtrim(config('app.url'), '/').'/storage/'.$path,
         ], 201);
     }
 

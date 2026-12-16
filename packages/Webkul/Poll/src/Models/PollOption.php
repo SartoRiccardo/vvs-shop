@@ -25,6 +25,7 @@ class PollOption extends Model implements PollOptionContract
         'result_html',
         'image_happy',
         'image_sad',
+        'image_win',
         'sort_order',
     ];
 

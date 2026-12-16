@@ -48,6 +48,7 @@ class NewsletterMail extends Mailable
      *   {{subscribers.name|Default}}  — subscriber/customer name or fallback
      *   {{verify_link:/poll/slug}}    — signed magic link that verifies the
      *                                   recipient's email on click (30 days)
+     *   {{unsubscribe}}               — one-click unsubscribe link
      */
     protected function parsedContent(): string
     {
@@ -60,6 +61,8 @@ class NewsletterMail extends Mailable
             },
             $content
         );
+
+        $content = str_replace('{{unsubscribe}}', $this->unsubscribeUrl(), $content);
 
         $content = preg_replace_callback(
             '/{{\s*verify_link:([^}]*)}}/',
@@ -86,5 +89,16 @@ class NewsletterMail extends Mailable
         $subscriber = \Webkul\Core\Models\SubscribersList::where('email', $this->email)->first();
 
         return (string) $subscriber?->customer?->name;
+    }
+
+    /**
+     * One-click unsubscribe (Bagisto's token route). Empty when the
+     * subscriber row is missing — nothing to unsubscribe from.
+     */
+    protected function unsubscribeUrl(): string
+    {
+        $token = \Webkul\Core\Models\SubscribersList::where('email', $this->email)->value('token');
+
+        return $token ? \URL::route('shop.subscription.destroy', $token) : '';
     }
 }

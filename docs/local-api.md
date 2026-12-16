@@ -33,8 +33,12 @@ POST /cache/clear                  {what: all|response|config|view}
 
 ```
 GET    /polls
-POST   /polls                      {question, slug?, status?, options?: [{label, sort_order?}]}
-PUT    /polls/{id}                 {question?, slug?, status?, ends_at?, options?: [...]}
+POST   /polls                      {question, slug?, status?, ends_at?, hide_from_seo?,
+                                    browse_url?, browse_label?, ...copy overrides,
+                                    options?: [{label, sort_order?, result_html?, image?, ...}]}
+POST   /polls/{id}/upload          multipart {slot, file}: slot=poll (hero) or
+                                   option-{id}:{image|happy|sad|win} — EXIF stripped
+PUT    /polls/{id}                 same body as create, minus requireds
 DELETE /polls/{id}
 ```
 
@@ -42,10 +46,14 @@ DELETE /polls/{id}
 
 ```
 GET  /campaigns
+POST /campaigns/setup             {template: {name, content, subject?}, campaign: {name, subject?},
+                                   event?: {name, date?}} — creates the whole stack in one call
 POST /campaigns/run                — run the campaign scheduler pass now
 POST /mail/send                    {to, subject?, body?} — body given = raw HTML;
                                    no body = sends the active newsletter template
                                    (with per-recipient verify-link tokens)
+POST /media/upload                 multipart {file, name?} → absolute URL for
+                                   email images (stored under storage/newsletter/)
 ```
 
 ## Newsletter subscribers
