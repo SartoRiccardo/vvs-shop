@@ -3,6 +3,7 @@
         'image' => 'Image',
         'image_happy' => 'Happy image',
         'image_sad' => 'Sad image',
+        'image_win' => 'Voted image',
     ];
 
     // Weighted votes per option, so admins can see the current standing

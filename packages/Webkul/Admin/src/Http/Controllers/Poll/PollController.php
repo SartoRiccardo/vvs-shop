@@ -232,7 +232,7 @@ class PollController extends Controller
                 ]);
             }
 
-            foreach (['image', 'image_happy', 'image_sad'] as $field) {
+            foreach (['image', 'image_happy', 'image_sad', 'image_win'] as $field) {
                 $this->uploadOptionImage($option, $key, $field);
             }
 

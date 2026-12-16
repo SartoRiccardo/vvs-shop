@@ -151,7 +151,7 @@ class LocalApiController extends BaseController
             ],
         ));
 
-        foreach ($data['options'] ?? [] as $i => $option) {
+        foreach (request()->input('options', []) as $i => $option) {
             $poll->options()->create(array_filter(
                 ['poll_id' => $poll->id, 'label' => $option['label'], 'sort_order' => $option['sort_order'] ?? $i]
                 + \Illuminate\Support\Arr::only($option, (new \Webkul\Poll\Models\PollOption)->getFillable()),
