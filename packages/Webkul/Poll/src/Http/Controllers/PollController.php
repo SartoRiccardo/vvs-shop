@@ -381,7 +381,7 @@ class PollController extends Controller
      */
     private function enabledOauthProviders(): array
     {
-        return collect(['google', 'discord'])
+        return collect(['google', 'discord', 'twitter'])
             ->filter(fn ($provider) => core()->getConfigData("customer.settings.social_login.enable_{$provider}"))
             ->filter(fn ($provider) => core()->getConfigData("customer.settings.social_login.{$provider}_client_id"))
             ->values()

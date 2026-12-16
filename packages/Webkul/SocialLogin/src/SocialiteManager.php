@@ -139,6 +139,9 @@ class SocialiteManager extends BaseSocialiteManager
                 'client_id' => $clientId,
                 'client_secret' => $clientSecret,
                 'redirect' => $callbackUrl,
+                // X's OAuth1 is dead — core-config credentials are always
+                // the OAuth2 client id/secret pair.
+                'oauth' => 2,
             ];
         } else {
             $config = $this->config->get('services.twitter');
