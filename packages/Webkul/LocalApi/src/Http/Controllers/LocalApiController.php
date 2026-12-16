@@ -270,6 +270,65 @@ class LocalApiController extends BaseController
     }
 
     /**
+     * Create the full email-marketing stack in one call: POST campaigns/setup
+     * {template: {name, subject?, content}, campaign: {name, subject?},
+     *  event?: {name, date?} — defaults to dateless (always eligible)}
+     * Template status = active, campaign status = 1, guest group, channel 1.
+     * Afterwards POST campaigns/run sends it to every active subscriber.
+     */
+    public function setupCampaign()
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        $data = request()->validate([
+            'template.name' => 'required',
+            'template.subject' => 'string',
+            'template.content' => 'required|string',
+            'campaign.name' => 'required',
+            'campaign.subject' => 'string',
+            'event.name' => 'string',
+            'event.date' => 'nullable|date',
+        ]);
+
+        $template = \Webkul\Marketing\Models\Template::updateOrCreate(
+            ['name' => $data['template']['name']],
+            [
+                'status' => 'active',
+                'content' => $data['template']['content'],
+            ]
+        );
+
+        $event = \Webkul\Marketing\Models\Event::updateOrCreate(
+            ['name' => $data['event']['name'] ?? 'Newsletter Blast'],
+            ['date' => $data['event']['date'] ?? null]
+        );
+
+        $group = \Webkul\Customer\Models\CustomerGroup::where('code', 'guest')->firstOrFail();
+
+        $campaign = Campaign::updateOrCreate(
+            ['name' => $data['campaign']['name']],
+            [
+                'subject' => $data['campaign']['subject'] ?? $data['template']['subject'] ?? $data['campaign']['name'],
+                'status' => 1,
+                'channel_id' => core()->getCurrentChannel()->id,
+                'customer_group_id' => $group->id,
+                'marketing_template_id' => $template->id,
+                'spooling' => 0,
+                'marketing_event_id' => $event->id,
+                'filter_by_tags' => 0,
+            ]
+        );
+
+        return response()->json([
+            'template' => ['id' => $template->id, 'name' => $template->name],
+            'event' => ['id' => $event->id],
+            'campaign' => ['id' => $campaign->id, 'name' => $campaign->name],
+        ], 201);
+    }
+
+    /**
      * Send a test/campaign email right now: POST mail/send
      * {to, subject?, body?} — body defaults to the newsletter template.
      */

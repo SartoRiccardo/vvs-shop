@@ -14,6 +14,7 @@ Route::controller(LocalApiController::class)->group(function () {
     Route::delete('polls/{id}', 'deletePoll');
 
     Route::get('campaigns', 'campaigns');
+    Route::post('campaigns/setup', 'setupCampaign');
     Route::post('campaigns/run', 'runCampaigns');
     Route::post('mail/send', 'sendMail');
 
