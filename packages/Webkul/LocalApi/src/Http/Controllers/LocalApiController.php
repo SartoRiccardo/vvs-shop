@@ -73,8 +73,16 @@ class LocalApiController extends BaseController
             return response()->json(['error' => 'no config given'], 422);
         }
 
+        // channel-scoped fields (the admin's channel_based: true ones) store
+        // their row with channel_code set — write through the same shape,
+        // else reads resolve to the field default and silently null out.
+        $channelCode = request()->input('channel_code', 'default');
+
         foreach ($configs as $key => $value) {
-            CoreConfig::updateOrCreate(['code' => $key], ['value' => $value]);
+            CoreConfig::updateOrCreate(
+                ['code' => $key, 'channel_code' => $channelCode],
+                ['value' => $value]
+            );
         }
 
         Artisan::call('cache:clear');
