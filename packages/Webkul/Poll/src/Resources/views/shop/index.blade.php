@@ -166,6 +166,7 @@
                                 name="option_id"
                                 value="{{ $option->id }}"
                                 data-sad="{{ $option->image_sad ? asset('storage/'.$option->image_sad) : '' }}"
+                                data-happy="{{ $option->image_happy ? asset('storage/'.$option->image_happy) : '' }}"
                                 class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                                 required
                             />
@@ -225,6 +226,23 @@
                                             src="{{ asset('themes/shop/default/images/hands/hand-left.png') }}"
                                             alt=""
                                             class="poll-hand poll-hand-right"
+                                        />
+
+                                        <!-- Resting hands: draped over the card's
+                                           top edge, flanking the character. Show
+                                           on peeking + sad states; the clap pair
+                                           replaces them on yes. Same asset
+                                           mirrored in CSS. -->
+                                        <img
+                                            src="{{ asset('themes/shop/default/images/hands/hand-rest.png') }}"
+                                            alt=""
+                                            class="poll-rest-hand poll-rest-left"
+                                        />
+
+                                        <img
+                                            src="{{ asset('themes/shop/default/images/hands/hand-rest.png') }}"
+                                            alt=""
+                                            class="poll-rest-hand poll-rest-right"
                                         />
                                     </div>
 
@@ -359,11 +377,13 @@
                         // rise out from below instead of just appearing.
                         peek.classList.toggle('poll-peek-hidden', state === 'none');
 
-                        // Hands clap only on the happy (yes) state.
+                        // Hands clap only on the happy (yes) state; the resting
+                        // pair drapes on the card for peeking (small) + sad (no).
                         const hands = document.getElementById('newsletter-hands');
 
                         if (hands) {
                             hands.classList.toggle('poll-hands-on', state === 'yes');
+                            hands.classList.toggle('poll-rest-on', state === 'small' || state === 'no');
                         }
 
                         if (peekState === state) {
@@ -742,6 +762,46 @@
                             right: 3.7rem;
                         }
 
+                        .poll-rest-hand {
+                            height: .68rem;
+                            top: -.24rem;
+                        }
+
+                        .poll-rest-left {
+                            right: 3.2rem;
+                        }
+
+                        .poll-rest-right {
+                            right: .75rem;
+                        }
+                    }
+
+                    /* Resting hands: draped over the card's top edge on either
+                       side of the character (knuckles above the border, fingers
+                       lying on the card). Visible in the peeking + sad states,
+                       hidden on yes (clap pair takes over) and none. */
+                    .poll-rest-hand {
+                        position: absolute;
+                        top: -.3rem;
+                        height: .84rem;
+                        width: auto;
+                        z-index: 20;
+                        pointer-events: none;
+                        opacity: 0;
+                        transition: opacity .15s ease-out;
+                    }
+
+                    .poll-rest-left {
+                        right: 3.7rem;
+                        transform: scaleX(-1);
+                    }
+
+                    .poll-rest-right {
+                        right: .9rem;
+                    }
+
+                    .poll-rest-on .poll-rest-hand {
+                        opacity: 1;
                     }
 
                     /* Release only: starts squashed, springs back with a
