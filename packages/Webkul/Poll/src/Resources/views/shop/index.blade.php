@@ -1,13 +1,24 @@
 <!-- Page Layout -->
 <x-shop::layouts>
-    @if ($poll->hide_from_seo)
-        @push('meta')
+    @push('meta')
+        @if ($poll->hide_from_seo)
             <meta
                 name="robots"
                 content="noindex, nofollow"
             >
-        @endpush
-    @endif
+        @endif
+
+        {{-- Social embeds read these regardless of the robots tag --}}
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ $poll->question }}">
+        <meta property="og:description" content="{{ strip_tags($poll->description) }}">
+        <meta property="og:url" content="{{ route('shop.poll.view', $poll->slug) }}">
+
+        @if ($poll->image)
+            <meta property="og:image" content="{{ $poll->image_url }}">
+            <meta name="twitter:card" content="summary_large_image">
+        @endif
+    @endpush
     <!-- Page Title -->
     <x-slot:title>
         {{ $poll->question }}
@@ -95,7 +106,7 @@
                 <div class="mt-10 text-center">
                     <a
                         href="{{ $poll->browse_url ?: 'https://smallplushies.com/touhou-project' }}"
-                        class="primary-button"
+                        class="primary-button mx-auto"
                     >
                         {{ $poll->browse_label ?: 'Browse Plushies' }}
                     </a>
@@ -145,7 +156,7 @@
                 <div class="mt-8 text-center">
                     <a
                         href="{{ $poll->browse_url ?: 'https://smallplushies.com/touhou-project' }}"
-                        class="primary-button"
+                        class="primary-button mx-auto"
                     >
                         {{ $poll->browse_label ?: 'Browse Plushies' }}
                     </a>
