@@ -217,13 +217,13 @@
                                         aria-hidden="true"
                                     >
                                         <img
-                                            src="{{ asset('themes/shop/default/images/hands/hand-left.png') }}"
+                                            src="{{ asset('themes/shop/default/images/hands/hand-left.png?v=2') }}"
                                             alt=""
                                             class="poll-hand poll-hand-left"
                                         />
 
                                         <img
-                                            src="{{ asset('themes/shop/default/images/hands/hand-left.png') }}"
+                                            src="{{ asset('themes/shop/default/images/hands/hand-left.png?v=2') }}"
                                             alt=""
                                             class="poll-hand poll-hand-right"
                                         />
@@ -234,13 +234,13 @@
                                            replaces them on yes. Same asset
                                            mirrored in CSS. -->
                                         <img
-                                            src="{{ asset('themes/shop/default/images/hands/hand-rest.png') }}"
+                                            src="{{ asset('themes/shop/default/images/hands/hand-rest.png?v=2') }}"
                                             alt=""
                                             class="poll-rest-hand poll-rest-left"
                                         />
 
                                         <img
-                                            src="{{ asset('themes/shop/default/images/hands/hand-rest.png') }}"
+                                            src="{{ asset('themes/shop/default/images/hands/hand-rest.png?v=2') }}"
                                             alt=""
                                             class="poll-rest-hand poll-rest-right"
                                         />
@@ -755,25 +755,13 @@
                         }
 
                         .poll-hand-left {
-                            right: 3rem;
+                            right: 2.2rem;
                         }
 
                         .poll-hand-right {
-                            right: 3.7rem;
+                            right: 2.9rem;
                         }
 
-                        .poll-rest-hand {
-                            height: .68rem;
-                            top: -.24rem;
-                        }
-
-                        .poll-rest-left {
-                            right: 3.2rem;
-                        }
-
-                        .poll-rest-right {
-                            right: .75rem;
-                        }
                     }
 
                     /* Resting hands: draped over the card's top edge on either
@@ -802,6 +790,24 @@
 
                     .poll-rest-on .poll-rest-hand {
                         opacity: 1;
+                    }
+
+                    /* Mobile overrides must come AFTER the base rules — same
+                       specificity, so source order decides. */
+                    @media (max-width: 767.98px) {
+                        .poll-rest-hand {
+                            height: auto;
+                            width: 1.125rem; /* 18px */
+                            top: -.12rem;
+                        }
+
+                        .poll-rest-left {
+                            right: 3.2rem;
+                        }
+
+                        .poll-rest-right {
+                            right: .65rem;
+                        }
                     }
 
                     /* Release only: starts squashed, springs back with a
