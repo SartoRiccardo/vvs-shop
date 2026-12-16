@@ -72,7 +72,6 @@
             "Webkul\\Attribute\\": "packages/Webkul/Attribute/src",
             "Webkul\\BookingProduct\\": "packages/Webkul/BookingProduct/src",
             "Webkul\\CMS\\": "packages/Webkul/CMS/src",
-            "Webkul\\Poll\\": "packages/Webkul/Poll/src",
             "Webkul\\CartRule\\": "packages/Webkul/CartRule/src",
             "Webkul\\CatalogRule\\": "packages/Webkul/CatalogRule/src",
             "Webkul\\Category\\": "packages/Webkul/Category/src",
@@ -83,19 +82,20 @@
             "Webkul\\DataTransfer\\": "packages/Webkul/DataTransfer/src",
             "Webkul\\DebugBar\\": "packages/Webkul/DebugBar/src",
             "Webkul\\FPC\\": "packages/Webkul/FPC/src",
+            "Webkul\\FedExShipping\\": "packages/Webkul/FedExShipping/src",
             "Webkul\\GDPR\\": "packages/Webkul/GDPR/src",
             "Webkul\\ImageCache\\": "packages/Webkul/ImageCache/src",
             "Webkul\\Installer\\": "packages/Webkul/Installer/src",
             "Webkul\\Inventory\\": "packages/Webkul/Inventory/src",
+            "Webkul\\LocalApi\\": "packages/Webkul/LocalApi/src",
             "Webkul\\MagicAI\\": "packages/Webkul/MagicAI/src",
             "Webkul\\Marketing\\": "packages/Webkul/Marketing/src",
             "Webkul\\Notification\\": "packages/Webkul/Notification/src",
             "Webkul\\PayU\\": "packages/Webkul/PayU/src",
             "Webkul\\Payment\\": "packages/Webkul/Payment/src",
-            "Webkul\\FedExShipping\\": "packages/Webkul/FedExShipping/src",
-            "Webkul\\PosteShipping\\": "packages/Webkul/PosteShipping/src",
-            "Webkul\\SubscriberTags\\": "packages/Webkul/SubscriberTags/src",
             "Webkul\\Paypal\\": "packages/Webkul/Paypal/src",
+            "Webkul\\Poll\\": "packages/Webkul/Poll/src",
+            "Webkul\\PosteShipping\\": "packages/Webkul/PosteShipping/src",
             "Webkul\\Product\\": "packages/Webkul/Product/src",
             "Webkul\\RMA\\": "packages/Webkul/RMA/src",
             "Webkul\\Razorpay\\": "packages/Webkul/Razorpay/src",
@@ -107,6 +107,7 @@
             "Webkul\\SocialLogin\\": "packages/Webkul/SocialLogin/src",
             "Webkul\\SocialShare\\": "packages/Webkul/SocialShare/src",
             "Webkul\\Stripe\\": "packages/Webkul/Stripe/src",
+            "Webkul\\SubscriberTags\\": "packages/Webkul/SubscriberTags/src",
             "Webkul\\Tax\\": "packages/Webkul/Tax/src",
             "Webkul\\Theme\\": "packages/Webkul/Theme/src",
             "Webkul\\User\\": "packages/Webkul/User/src"
@@ -148,13 +149,15 @@
             ]
         }
     },
-    "repositories": [{
-        "type": "path",
-        "url": "packages/*/*",
-        "options": {
-            "symlink": true
+    "repositories": [
+        {
+            "type": "path",
+            "url": "packages/*/*",
+            "options": {
+                "symlink": true
+            }
         }
-    }],
+    ],
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",

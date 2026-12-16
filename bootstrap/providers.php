@@ -28,6 +28,7 @@ use Webkul\FedExShipping\Providers\FedExShippingServiceProvider;
 use Webkul\PosteShipping\Providers\PosteShippingServiceProvider;
 use Webkul\Paypal\Providers\PaypalServiceProvider;
 use Webkul\PayU\Providers\PayUServiceProvider;
+use Webkul\LocalApi\Providers\LocalApiServiceProvider;
 use Webkul\Poll\Providers\PollServiceProvider;
 use Webkul\Product\Providers\ProductServiceProvider;
 use Webkul\Razorpay\Providers\RazorpayServiceProvider;
@@ -81,6 +82,7 @@ return [
     PaypalServiceProvider::class,
     FedExShippingServiceProvider::class,
     PosteShippingServiceProvider::class,
+    LocalApiServiceProvider::class,
     PollServiceProvider::class,
     ProductServiceProvider::class,
     RMAServiceProvider::class,

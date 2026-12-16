@@ -1,0 +1,25 @@
+<?php
+
+use Webkul\LocalApi\Http\Controllers\LocalApiController;
+
+Route::controller(LocalApiController::class)->group(function () {
+    Route::get('config/{key}', 'getConfig')->where('key', '[a-zA-Z0-9._]+');
+    Route::post('config', 'setConfig');
+    Route::post('cache/clear', 'clearCache');
+
+    Route::get('polls', 'polls');
+    Route::post('polls', 'createPoll');
+    Route::put('polls/{id}', 'updatePoll');
+    Route::delete('polls/{id}', 'deletePoll');
+
+    Route::get('campaigns', 'campaigns');
+    Route::post('campaigns/run', 'runCampaigns');
+    Route::post('mail/send', 'sendMail');
+
+    Route::get('subscribers', 'subscribers');
+    Route::post('subscribers', 'createSubscriber');
+    Route::delete('subscribers/{id}', 'deleteSubscriber');
+
+    Route::get('orders', 'orders');
+    Route::get('orders/{id}', 'order');
+});
