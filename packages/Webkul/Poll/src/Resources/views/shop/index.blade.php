@@ -188,12 +188,16 @@
                     @endforeach
                 </div>
 
-                <!-- Newsletter: below the poll, full width -->
+                <!-- Newsletter: below the poll, full width. Subscribers skip
+                   the question; pre-poll subscribers additionally get told
+                   their vote counts double. -->
                 <div class="relative" style="isolation: isolate">
-                    @if ($countsDouble)
-                        <p class="rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
-                            {!! $poll->copy('newsletter_subscribed_note') !!}
-                        </p>
+                    @if ($subscribed)
+                        @if ($countsDouble)
+                            <p class="rounded-xl bg-navyBlue/5 px-5 py-4 text-sm text-gray-600">
+                                {!! $poll->copy('newsletter_subscribed_note') !!}
+                            </p>
+                        @endif
                     @else
                         <fieldset class="relative z-10 rounded-2xl border-2 border-gray-200 bg-white px-5 py-4">
                             <p class="mb-3 text-base font-medium text-gray-600">

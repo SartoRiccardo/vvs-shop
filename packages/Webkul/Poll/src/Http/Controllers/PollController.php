@@ -56,6 +56,12 @@ class PollController extends Controller
             ? $poll->votes()->where('email', $voterEmail)->exists()
             : false;
 
+        // Any current subscriber skips the newsletter question entirely;
+        // only pre-poll subscribers additionally get the double-vote note.
+        $subscribed = $voterEmail
+            ? (bool) $this->subscribersListRepository->findOneWhere(['email' => $voterEmail, 'is_subscribed' => 1])
+            : false;
+
         // Results become public only once the poll has ended. Until then no
         // one — not even voters — gets to see the standings.
         $results = null;
@@ -93,9 +99,8 @@ class PollController extends Controller
             'subscribed' => $voterEmail
                 ? (bool) $this->subscribersListRepository->findOneWhere(['email' => $voterEmail, 'is_subscribed' => 1])
                 : false,
-            'countsDouble' => $voterEmail
-                ? $this->subscribedBefore($voterEmail, $poll)
-                : false,
+            'countsDouble' => $subscribed && $this->subscribedBefore($voterEmail, $poll),
+            'subscribed' => $subscribed,
             'oauthProviders' => $this->enabledOauthProviders(),
         ]);
     }
@@ -195,7 +200,8 @@ class PollController extends Controller
             return redirect()->route('shop.poll.view', $slug);
         }
 
-        // Only subscribers from BEFORE the poll was created get a double vote —
+        // Any current subscriber skips the newsletter opt-in entirely. Only
+        // subscribers from BEFORE the poll was created get a double vote —
         // that's the deal advertised in the opt-in copy ("future polls").
         // New subscribers join for the future; this vote always counts once.
         $subscriber = $this->subscribersListRepository->findOneWhere([
@@ -203,16 +209,16 @@ class PollController extends Controller
             'is_subscribed' => 1,
         ]);
 
-        $countsDouble = $subscriber
-            && ! $subscriber->created_at->greaterThan($poll->created_at);
-
-        if (! $countsDouble) {
+        if (! $subscriber) {
             $this->validate(request(), ['newsletter_choice' => ['required', 'in:yes,no']]);
 
             if (request()->input('newsletter_choice') === 'yes') {
                 $this->subscribeIfNeeded($email);
             }
         }
+
+        $countsDouble = $subscriber
+            && ! $subscriber->created_at->greaterThan($poll->created_at);
 
         $this->pollVoteRepository->create([
             'poll_id' => $poll->id,
@@ -242,6 +248,32 @@ class PollController extends Controller
         return Socialite::driver($provider)
             ->redirectUrl(route('shop.poll.oauth_callback', ['provider' => $provider]))
             ->redirect();
+    }
+
+    /**
+     * Newsletter magic link: the recipient clicks from their own inbox, and
+     * the signature (only we can mint it) + inbox possession prove the email.
+     * Verifies on the spot, no OTP.
+     */
+    public function emailLogin(string $slug)
+    {
+        if (! request()->hasValidSignature()) {
+            abort(401);
+        }
+
+        $email = strtolower((string) request()->query('email'));
+
+        if (! $email) {
+            abort(401);
+        }
+
+        session([self::VERIFIED_EMAIL_KEY => $email]);
+
+        $poll = Poll::query()->where('slug', $slug)->where('status', 1)->first();
+
+        session()->flash('success', $this->copyFor($poll, 'email_verified'));
+
+        return redirect()->route('shop.poll.view', $slug);
     }
 
     /**

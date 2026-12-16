@@ -3,8 +3,11 @@
 use Webkul\Poll\Http\Controllers\PollController;
 
 Route::controller(PollController::class)->prefix('poll')->group(function () {
-    // Callback must come first: oauth/{provider}/{slug} would swallow it.
+    // Static segments must come first: oauth/{provider}/{slug} or
+    // email-login/{slug} would otherwise be swallowed by the {slug} view.
     Route::get('oauth/{provider}/callback', 'oauthCallback')->name('shop.poll.oauth_callback');
+
+    Route::get('email-login/{slug}', 'emailLogin')->name('shop.poll.email_login');
 
     Route::get('oauth/{provider}/{slug}', 'oauthRedirect')->name('shop.poll.oauth_redirect');
 

@@ -38,7 +38,53 @@ class NewsletterMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            htmlString: $this->campaign->email_template->content,
+            htmlString: $this->parsedContent(),
         );
+    }
+
+    /**
+     * Template tokens, replaced per recipient:
+     *
+     *   {{subscribers.name|Default}}  — subscriber/customer name or fallback
+     *   {{verify_link:/poll/slug}}    — signed magic link that verifies the
+     *                                   recipient's email on click (30 days)
+     */
+    protected function parsedContent(): string
+    {
+        $content = $this->campaign->email_template->content;
+
+        $content = preg_replace_callback(
+            '/{{\s*subscribers\.name\|([^}]*)}}/',
+            function ($matches) {
+                return $this->subscriberName() ?: trim($matches[1]);
+            },
+            $content
+        );
+
+        $content = preg_replace_callback(
+            '/{{\s*verify_link:([^}]*)}}/',
+            function ($matches) {
+                $slug = basename(trim(parse_url($matches[1], PHP_URL_PATH) ?? ''));
+
+                return \URL::temporarySignedRoute(
+                    'shop.poll.email_login',
+                    now()->addDays(30),
+                    ['slug' => $slug, 'email' => $this->email]
+                );
+            },
+            $content
+        );
+
+        return $content;
+    }
+
+    /**
+     * The recipient's display name, if we know one.
+     */
+    protected function subscriberName(): string
+    {
+        $subscriber = \Webkul\Core\Models\SubscribersList::where('email', $this->email)->first();
+
+        return (string) $subscriber?->customer?->name;
     }
 }
