@@ -125,7 +125,8 @@ class LocalApiController extends BaseController
 
     /**
      * Poll create: POST polls
-     * {question, slug?, status?, options?: [{label, sort_order?}]}
+     * {question, slug?, status?, ends_at?, ...any poll fillable incl. copy
+     * overrides, options?: [{label, sort_order?, result_html?, image?, ...}]}
      */
     public function createPoll()
     {
@@ -136,26 +137,33 @@ class LocalApiController extends BaseController
         $data = request()->validate([
             'question' => 'required',
             'slug' => 'unique:polls,slug',
-            'status' => 'boolean',
+            'ends_at' => 'nullable|date',
             'options' => 'array',
             'options.*.label' => 'required',
         ]);
 
-        $poll = Poll::create([
-            'question' => $data['question'],
-            'slug' => $data['slug'] ?? str_slug($data['question']),
-            'status' => $data['status'] ?? 0,
-        ]);
+        $poll = Poll::create(array_merge(
+            array_filter(request()->only((new Poll)->getFillable()), fn ($v) => $v !== null),
+            [
+                'question' => $data['question'],
+                'slug' => $data['slug'] ?? \Illuminate\Support\Str::slug($data['question']),
+                'status' => request()->input('status', 0),
+            ],
+        ));
 
         foreach ($data['options'] ?? [] as $i => $option) {
-            $poll->options()->create(['label' => $option['label'], 'sort_order' => $option['sort_order'] ?? $i]);
+            $poll->options()->create(array_filter(
+                ['poll_id' => $poll->id, 'label' => $option['label'], 'sort_order' => $option['sort_order'] ?? $i]
+                + \Illuminate\Support\Arr::only($option, (new \Webkul\Poll\Models\PollOption)->getFillable()),
+                fn ($v) => $v !== null
+            ));
         }
 
         return response()->json(['data' => $poll->fresh('options')], 201);
     }
 
     /**
-     * Poll update: PUT polls/{id}
+     * Poll update: PUT polls/{id} — same body as create, minus requireds.
      */
     public function updatePoll(int $id)
     {
@@ -168,22 +176,71 @@ class LocalApiController extends BaseController
         $data = request()->validate([
             'question' => 'string',
             'slug' => 'unique:polls,slug,'.$id,
-            'status' => 'boolean',
             'ends_at' => 'nullable|date',
             'options' => 'array',
         ]);
 
-        $poll->update($data);
+        $poll->update(array_filter(
+            request()->only($poll->getFillable()) + $data,
+            fn ($v) => $v !== null
+        ));
 
         foreach (request()->input('options', []) as $i => $option) {
             if (isset($option['id'])) {
-                $poll->options()->where('id', $option['id'])->update($option);
+                $poll->options()->where('id', $option['id'])->update(
+                    \Illuminate\Support\Arr::only($option, (new \Webkul\Poll\Models\PollOption)->getFillable())
+                );
             } else {
-                $poll->options()->create(['label' => $option['label'], 'sort_order' => $option['sort_order'] ?? $i]);
+                $poll->options()->create(array_filter(
+                    ['poll_id' => $poll->id, 'label' => $option['label'], 'sort_order' => $option['sort_order'] ?? $i]
+                    + \Illuminate\Support\Arr::only($option, (new \Webkul\Poll\Models\PollOption)->getFillable()),
+                    fn ($v) => $v !== null
+                ));
             }
         }
 
         return response()->json(['data' => $poll->fresh('options')]);
+    }
+
+    /**
+     * Image upload, multipart: POST polls/{id}/upload {slot, file}
+     * slot: poll | option-{optionId}:{image|happy|sad}
+     * e.g. slot=option-12:sad for option 12's sad face.
+     * Stores on the public disk under poll/{id}/, sets the column.
+     */
+    public function uploadPollImage(int $id)
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        $poll = Poll::findOrFail($id);
+
+        request()->validate([
+            'file' => 'required|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'slot' => ['required', 'regex:/^(poll|option-\d+:(image|happy|sad))$/'],
+        ]);
+
+        $slot = request()->input('slot');
+        $ext = strtolower(request()->file('file')->getClientOriginalExtension() ?: 'png');
+
+        if ($slot === 'poll') {
+            $path = request()->file('file')->storeAs("poll/{$id}", "poll.{$ext}", 'public');
+            $poll->update(['image' => $path]);
+        } else {
+            [$optionPart, $slotName] = explode(':', $slot);
+            $optionId = substr($optionPart, strlen('option-'));
+
+            // slot name → actual column (happy/sad are image_happy/image_sad)
+            $column = in_array($slotName, ['happy', 'sad']) ? "image_{$slotName}" : 'image';
+
+            $option = $poll->options()->findOrFail($optionId);
+
+            $path = request()->file('file')->storeAs("poll/{$id}", "option-{$optionId}-{$slotName}.{$ext}", 'public');
+            $option->update([$column => $path]);
+        }
+
+        return response()->json(['path' => $path]);
     }
 
     /**

@@ -9,6 +9,7 @@ Route::controller(LocalApiController::class)->group(function () {
 
     Route::get('polls', 'polls');
     Route::post('polls', 'createPoll');
+    Route::post('polls/{id}/upload', 'uploadPollImage');
     Route::put('polls/{id}', 'updatePoll');
     Route::delete('polls/{id}', 'deletePoll');
 
