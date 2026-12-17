@@ -19,6 +19,7 @@ Route::controller(LocalApiController::class)->group(function () {
     Route::post('campaigns/run', 'runCampaigns');
     Route::post('mail/send', 'sendMail');
 
+    Route::get('customers', 'customers');
     Route::get('subscribers', 'subscribers');
     Route::post('subscribers', 'createSubscriber');
     Route::delete('subscribers/{id}', 'deleteSubscriber');

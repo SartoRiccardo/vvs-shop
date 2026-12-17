@@ -453,7 +453,23 @@ class LocalApiController extends BaseController
     }
 
     /**
+     * Customer list (emails for newsletter import): GET customers
+     */
+    public function customers()
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        return response()->json(['data' => \Webkul\Customer\Models\Customer::query()
+            ->get(['id', 'first_name', 'last_name', 'email', 'subscribed_to_news_letter', 'status'])
+        ]);
+    }
+
+    /**
      * Subscriber create/update: POST subscribers {email, is_subscribed?}
+     * When the email belongs to an existing customer account, the subscriber
+     * row is linked to it (customer_id).
      */
     public function createSubscriber()
     {
@@ -466,12 +482,17 @@ class LocalApiController extends BaseController
             'is_subscribed' => 'boolean',
         ]);
 
+        $email = strtolower($data['email']);
+
+        $customer = \Webkul\Customer\Models\Customer::where('email', $email)->first();
+
         $subscriber = SubscribersList::updateOrCreate(
-            ['email' => strtolower($data['email'])],
+            ['email' => $email],
             [
                 'is_subscribed' => $data['is_subscribed'] ?? 1,
                 'token' => uniqid(),
                 'channel_id' => core()->getCurrentChannel()->id,
+                'customer_id' => $customer?->id,
             ]
         );
 
