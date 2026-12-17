@@ -363,6 +363,8 @@ class PollController extends Controller
                 ->redirectUrl(route('shop.poll.oauth_callback', ['provider' => $provider]))
                 ->user();
         } catch (\Throwable $e) {
+            report($e);
+
             session()->flash('error', $this->copyFor($poll, 'oauth_failed'));
 
             return $slug ? redirect()->route('shop.poll.view', $slug) : redirect('/');

@@ -79,7 +79,7 @@ class TwitterOAuth2Provider extends AbstractProvider
                     'Authorization' => 'Bearer '.$token,
                 ],
                 'query' => [
-                    'user.fields' => 'id,name,username,email,profile_image_url',
+                    'user.fields' => 'id,name,username,profile_image_url,confirmed_email',
                 ],
             ]
         );
@@ -96,7 +96,7 @@ class TwitterOAuth2Provider extends AbstractProvider
             'id' => $user['id'],
             'nickname' => $user['username'] ?? null,
             'name' => $user['name'] ?? null,
-            'email' => $user['email'] ?? null,
+            'email' => $user['confirmed_email'] ?? null,
             'avatar' => $user['profile_image_url'] ?? null,
         ]);
     }
