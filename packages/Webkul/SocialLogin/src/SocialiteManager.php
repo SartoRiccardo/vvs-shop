@@ -154,7 +154,7 @@ class SocialiteManager extends BaseSocialiteManager
             // and X rejects every authorization with "you didn't provide
             // access to the app".
             return $this->buildProvider(
-                \Laravel\Socialite\Two\TwitterOAuth2Provider::class, $config
+                \Webkul\SocialLogin\Socialite\TwitterOAuth2Provider::class, $config
             );
         }
 
