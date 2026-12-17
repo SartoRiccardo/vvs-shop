@@ -19,6 +19,12 @@ class DiscordProvider extends AbstractProvider implements ProviderInterface
     ];
 
     /**
+     * Discord rejects comma-joined scopes ("Invalid scope: identify,email") —
+     * Socialite's default separator is a comma, which only Google tolerates.
+     */
+    protected $scopeSeparator = ' ';
+
+    /**
      * Get the authentication URL for the provider.
      *
      * @param  string  $state
