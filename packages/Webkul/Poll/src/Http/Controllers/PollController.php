@@ -251,6 +251,79 @@ class PollController extends Controller
     }
 
     /**
+     * Throwaway X OAuth bisection page, local only.
+     */
+    public function oauthDebug()
+    {
+        abort_unless(app()->isLocal(), 404);
+
+        $clientId = core()->getConfigData('customer.settings.social_login.twitter_client_id');
+        $redirect = 'http://localhost/poll/oauth/twitter/callback';
+        $challenge = 'hF-npqK_ELZIRhBb6CPp0G5M1VaAsvKeQgwwNUjLKIw';
+
+        $variants = [
+            'H: full scopes, PROD redirect_uri (smallplushies.com)' => [
+                'scope' => 'users.read users.email tweet.read',
+                'state' => 'dbgProdRedirect',
+                'redirect_uri' => 'https://smallplushies.com/poll/oauth/twitter/callback',
+            ],
+        ];
+
+        $variants += [
+            'A: CURRENT FAILING (full scopes, alpha state)' => [
+                'scope' => 'users.read users.email tweet.read',
+                'state' => 'N5ycq7F2Lu8yq00iT9DvFZ4JE6wDpDoCj3uaMG3J',
+            ],
+            'B: full scopes + offline.access' => [
+                'scope' => 'tweet.read users.read users.email offline.access',
+                'state' => 'dbgOfflineAccessAlpha',
+            ],
+            'C: no tweet.read' => [
+                'scope' => 'users.read users.email',
+                'state' => 'dbgNoTweetRead',
+            ],
+            'D: no email' => [
+                'scope' => 'users.read tweet.read',
+                'state' => 'dbgNoEmail',
+            ],
+            'E: full scopes, NUMERIC state (X regression repro)' => [
+                'scope' => 'users.read users.email tweet.read',
+                'state' => '388136898008186883',
+            ],
+            'F: users.read only (known good)' => [
+                'scope' => 'users.read',
+                'state' => 'dbgMinimalGood',
+            ],
+            'G: users.email ONLY' => [
+                'scope' => 'users.email',
+                'state' => 'dbgEmailOnly',
+            ],
+        ];
+
+        $urls = [];
+
+        foreach ($variants as $label => $variant) {
+            $urls[$label] = 'https://x.com/i/oauth2/authorize?'.http_build_query([
+                'client_id' => $clientId,
+                'redirect_uri' => $variant['redirect_uri'] ?? $redirect,
+                'scope' => $variant['scope'],
+                'response_type' => 'code',
+                'state' => $variant['state'],
+                'code_challenge' => $challenge,
+                'code_challenge_method' => 'S256',
+            ]);
+        }
+
+        $html = '<h1>X OAuth bisection</h1><p>For each link, report: consent screen / error screen.</p><ul>';
+        foreach ($urls as $label => $url) {
+            $html .= '<li><a href="'.htmlspecialchars($url).'" target="_blank">'.htmlspecialchars($label).'</a></li>';
+        }
+        $html .= '</ul><p>client_id: '.htmlspecialchars($clientId).'</p>';
+
+        return response($html)->header('Content-Type', 'text/html');
+    }
+
+    /**
      * Newsletter magic link: the recipient clicks from their own inbox, and
      * the signature (only we can mint it) + inbox possession prove the email.
      * Verifies on the spot, no OTP.

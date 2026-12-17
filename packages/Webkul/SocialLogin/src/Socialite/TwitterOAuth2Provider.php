@@ -26,6 +26,15 @@ class TwitterOAuth2Provider extends AbstractProvider
     protected $scopeSeparator = ' ';
 
     /**
+     * X requires PKCE — without the code_challenge the authorize endpoint
+     * denies every request with "you didn't provide access to the app",
+     * regardless of scopes or app settings.
+     *
+     * @var bool
+     */
+    protected $usesPKCE = true;
+
+    /**
      * Get the authentication URL for the provider.
      *
      * @param  string  $state
