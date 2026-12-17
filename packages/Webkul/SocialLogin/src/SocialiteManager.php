@@ -148,7 +148,14 @@ class SocialiteManager extends BaseSocialiteManager
         }
 
         if (($config['oauth'] ?? null) === 2) {
-            return $this->createTwitterOAuth2Driver();
+            // Laravel's createTwitterOAuth2Driver() reads services.twitter,
+            // which Bagisto doesn't define — build the provider from the
+            // core-config values instead, or it launches with no client_id
+            // and X rejects every authorization with "you didn't provide
+            // access to the app".
+            return $this->buildProvider(
+                \Laravel\Socialite\Two\TwitterOAuth2Provider::class, $config
+            );
         }
 
         return new TwitterProvider(
