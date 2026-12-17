@@ -481,7 +481,13 @@
                         // Clicking a card must not scroll: label click would focus the
                         // radio, and focus scrolls its top edge into view. Preventing
                         // mousedown skips focus; the click still toggles the input.
-                        form.addEventListener('mousedown', (event) => event.preventDefault());
+                        // Scoped to labels only — blanket prevention also killed
+                        // the submit button's click in some browsers.
+                        form.addEventListener('mousedown', (event) => {
+                            if (event.target.closest('label')) {
+                                event.preventDefault();
+                            }
+                        });
 
                         const update = () => {
                             const answered = groups.every(
