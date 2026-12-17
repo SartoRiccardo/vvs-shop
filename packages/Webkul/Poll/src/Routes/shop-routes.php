@@ -7,9 +7,6 @@ Route::controller(PollController::class)->prefix('poll')->group(function () {
     // email-login/{slug} would otherwise be swallowed by the {slug} view.
     Route::get('oauth/{provider}/callback', 'oauthCallback')->name('shop.poll.oauth_callback');
 
-    // Throwaway X OAuth bisection page, local only — delete once X works.
-    Route::get('oauth-debug', 'oauthDebug')->name('shop.poll.oauth_debug');
-
     Route::get('email-login/{slug}', 'emailLogin')->name('shop.poll.email_login');
 
     Route::get('oauth/{provider}/{slug}', 'oauthRedirect')->name('shop.poll.oauth_redirect');
