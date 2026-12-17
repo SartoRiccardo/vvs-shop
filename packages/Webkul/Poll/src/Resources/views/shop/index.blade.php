@@ -494,9 +494,16 @@
                             button.classList.toggle('cursor-not-allowed', ! answered);
                         };
 
-                        form.querySelectorAll('input[type="radio"]').forEach((input) => {
-                            input.addEventListener('change', update);
+                        // Delegated on document + periodic re-check: Vue re-renders
+                        // replace the radios mid-session, which strands listeners
+                        // attached at load and leaves the button stuck disabled.
+                        document.addEventListener('change', (event) => {
+                            if (event.target && form.contains(event.target)) {
+                                update();
+                            }
                         });
+
+                        setInterval(update, 500);
 
                         update();
                     });
