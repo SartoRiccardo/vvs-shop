@@ -2,7 +2,6 @@
 
 namespace Webkul\LocalApi\Http\Controllers;
 
-use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
@@ -23,34 +22,10 @@ use Webkul\Sales\Models\Order;
 class LocalApiController extends BaseController
 {
     /**
-     * Bearer token check, shared by every route. Constant-time compare so
-     * token bytes can't be timing-leaked. Fail closed: an unset/weak token
-     * authorizes nothing (the provider doesn't even register routes then).
-     */
-    private function authorizeToken(): ?JsonResponse
-    {
-        $expected = env('LOCAL_API_TOKEN');
-
-        if (! $expected || strlen($expected) < 32) {
-            return response()->json(['error' => 'unauthorized'], 401);
-        }
-
-        if (! hash_equals($expected, (string) request()->bearerToken())) {
-            return response()->json(['error' => 'unauthorized'], 401);
-        }
-
-        return null;
-    }
-
-    /**
      * Core config read: GET config/{key}
      */
     public function getConfig(string $key)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         return response()->json(['key' => $key, 'value' => core()->getConfigData($key)]);
     }
 
@@ -60,10 +35,6 @@ class LocalApiController extends BaseController
      */
     public function setConfig()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $configs = request()->input('configs', []);
 
         if ($key = request()->input('key')) {
@@ -96,10 +67,6 @@ class LocalApiController extends BaseController
      */
     public function clearCache()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $what = request()->input('what', 'all');
 
         $commands = [
@@ -125,10 +92,6 @@ class LocalApiController extends BaseController
      */
     public function polls()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         return response()->json(['data' => Poll::with('options')->get()]);
     }
 
@@ -139,10 +102,6 @@ class LocalApiController extends BaseController
      */
     public function createPoll()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $data = request()->validate([
             'question' => 'required',
             'slug' => 'unique:polls,slug',
@@ -176,10 +135,6 @@ class LocalApiController extends BaseController
      */
     public function updatePoll(int $id)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $poll = Poll::findOrFail($id);
 
         $data = request()->validate([
@@ -219,10 +174,6 @@ class LocalApiController extends BaseController
      */
     public function uploadPollImage(int $id)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $poll = Poll::findOrFail($id);
 
         request()->validate([
@@ -287,10 +238,6 @@ class LocalApiController extends BaseController
      */
     public function deletePoll(int $id)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         Poll::findOrFail($id)->delete();
 
         return response()->json(['deleted' => $id]);
@@ -301,10 +248,6 @@ class LocalApiController extends BaseController
      */
     public function campaigns()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         return response()->json(['data' => Campaign::with('email_template:id,name')->get()]);
     }
 
@@ -317,10 +260,6 @@ class LocalApiController extends BaseController
      */
     public function setupCampaign()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $data = request()->validate([
             'template.name' => 'required',
             'template.subject' => 'string',
@@ -374,10 +313,6 @@ class LocalApiController extends BaseController
      */
     public function uploadMedia()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         request()->validate([
             'file' => 'required|image|mimes:png,jpg,jpeg,webp|max:4096',
             'name' => 'string|regex:/^[a-z0-9-]+$/',
@@ -402,10 +337,6 @@ class LocalApiController extends BaseController
      */
     public function sendMail()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $data = request()->validate([
             'to' => 'required|email',
             'subject' => 'string',
@@ -432,10 +363,6 @@ class LocalApiController extends BaseController
      */
     public function runCampaigns()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         app(CampaignHelper::class)->process();
 
         return response()->json(['ran' => true]);
@@ -446,10 +373,6 @@ class LocalApiController extends BaseController
      */
     public function subscribers()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         return response()->json(['data' => SubscribersList::get()]);
     }
 
@@ -458,10 +381,6 @@ class LocalApiController extends BaseController
      */
     public function customers()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         return response()->json(['data' => \Webkul\Customer\Models\Customer::query()
             ->get(['id', 'first_name', 'last_name', 'email', 'subscribed_to_news_letter', 'status'])
         ]);
@@ -474,10 +393,6 @@ class LocalApiController extends BaseController
      */
     public function createSubscriber()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $data = request()->validate([
             'email' => 'required|email',
             'is_subscribed' => 'boolean',
@@ -505,10 +420,6 @@ class LocalApiController extends BaseController
      */
     public function deleteSubscriber(int $id)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         SubscribersList::findOrFail($id)->delete();
 
         return response()->json(['deleted' => $id]);
@@ -519,10 +430,6 @@ class LocalApiController extends BaseController
      */
     public function orders()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $query = Order::query()->with(['customer:id,first_name,last_name,email']);
 
         if ($status = request()->query('status')) {
@@ -541,10 +448,6 @@ class LocalApiController extends BaseController
      */
     public function cmsPages()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         return response()->json(['data' => \Webkul\CMS\Models\Page::with('translations')->get()]);
     }
 
@@ -553,10 +456,6 @@ class LocalApiController extends BaseController
      */
     public function cmsPage(string $urlKey)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $page = \Webkul\CMS\Models\PageTranslation::where('url_key', $urlKey)->firstOrFail();
 
         return response()->json(['data' => \Webkul\CMS\Models\Page::with('translations')->findOrFail($page->cms_page_id)]);
@@ -568,10 +467,6 @@ class LocalApiController extends BaseController
      */
     public function updateCmsPage(string $urlKey)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $page = \Webkul\CMS\Models\PageTranslation::where('url_key', $urlKey)->firstOrFail();
 
         $data = request()->validate([
@@ -607,10 +502,6 @@ class LocalApiController extends BaseController
      */
     public function themes()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         return response()->json(['data' => \Webkul\Theme\Models\ThemeCustomization::orderBy('sort_order')->get()]);
     }
 
@@ -620,10 +511,6 @@ class LocalApiController extends BaseController
      */
     public function createTheme()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $data = request()->validate([
             'type' => ['required', 'in:product_carousel,category_carousel,image_carousel,footer_links,static_content,services_content'],
             'name' => 'required|string',
@@ -659,10 +546,6 @@ class LocalApiController extends BaseController
      */
     public function updateTheme(int $id)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $theme = \Webkul\Theme\Models\ThemeCustomization::findOrFail($id);
 
         $data = request()->validate([
@@ -698,10 +581,6 @@ class LocalApiController extends BaseController
      */
     public function pollVotes(int $id)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $poll = Poll::with('options')->findOrFail($id);
 
         $votes = $poll->votes()->orderBy('created_at')->get(['email', 'poll_option_id', 'weight', 'created_at']);
@@ -760,10 +639,6 @@ class LocalApiController extends BaseController
      */
     public function order(int $id)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $order = Order::query()
             ->when(is_numeric($id), fn ($q) => $q->where('id', $id)->orWhere('increment_id', $id))
             ->with([

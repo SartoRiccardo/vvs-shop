@@ -23,7 +23,7 @@ class LocalApiServiceProvider extends ServiceProvider
             return;
         }
 
-        Route::middleware(['api', 'throttle:60,1'])
+        Route::middleware(['api', 'throttle:60,1', \Webkul\LocalApi\Http\Middleware\LocalApiAuth::class])
             ->prefix('api/local')
             ->group(__DIR__.'/../Routes/api-routes.php');
     }
