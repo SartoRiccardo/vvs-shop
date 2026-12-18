@@ -697,6 +697,8 @@ class LocalApiController extends BaseController
 
         $totalWeighted = $options->sum('weighted_votes') ?: 1;
 
+        $options = $options->map(fn ($o) => $o + ['percentage' => round($o['weighted_votes'] / $totalWeighted * 100, 1)]);
+
         return response()->json([
             'poll' => [
                 'id' => $poll->id,
@@ -706,7 +708,7 @@ class LocalApiController extends BaseController
                 'ends_at' => $poll->ends_at?->toDateTimeString(),
                 'ended' => $poll->ends_at !== null && now()->greaterThan($poll->ends_at),
             ],
-            'options' => $options->each(fn ($o) => $o['percentage'] = round($o['weighted_votes'] / $totalWeighted * 100, 1))->all(),
+            'options' => $options->all(),
             'leader' => $options->sortByDesc('weighted_votes')->first()['label'] ?? null,
             'total_votes' => $votes->count(),
             'total_weighted' => $totalWeighted === 1 && $options->sum('weighted_votes') === 0 ? 0 : $options->sum('weighted_votes'),
