@@ -17,7 +17,7 @@ IMAGE="ghcr.io/sartoriccardo/bagisto"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "dirty tree" >&2; exit 1; }
 [ "$(git branch --show-current)" = "main" ] || { echo "not on main" >&2; exit 1; }
 git fetch origin main --quiet
-[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "main not in sync" >&2; exit 1; }
+git merge-base --is-ancestor origin/main HEAD || { echo "main diverged from origin" >&2; exit 1; }
 
 # 2. Push main + tag (tag triggers the docker_publish workflow).
 git push origin main
