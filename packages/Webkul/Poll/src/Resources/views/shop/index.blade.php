@@ -325,8 +325,6 @@
                                     </span>
                                 </label>
                             </div>
-
-                            </div>
                         </fieldset>
                     @endif
                 </div>
