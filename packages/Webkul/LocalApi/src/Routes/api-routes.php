@@ -9,8 +9,16 @@ Route::controller(LocalApiController::class)->group(function () {
 
     Route::get('polls', 'polls');
     Route::post('polls', 'createPoll');
+    Route::get('polls/{id}/votes', 'pollVotes');
     Route::post('polls/{id}/upload', 'uploadPollImage');
     Route::post('media/upload', 'uploadMedia');
+
+    Route::get('cms/pages', 'cmsPages');
+    Route::get('cms/pages/{urlKey}', 'cmsPage');
+    Route::put('cms/pages/{urlKey}', 'updateCmsPage');
+
+    Route::get('themes', 'themes');
+    Route::put('themes/{id}', 'updateTheme');
     Route::put('polls/{id}', 'updatePoll');
     Route::delete('polls/{id}', 'deletePoll');
 

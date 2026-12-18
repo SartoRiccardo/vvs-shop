@@ -4,6 +4,7 @@ namespace Webkul\LocalApi\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller as BaseController;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Webkul\Core\Models\CoreConfig;
@@ -532,6 +533,184 @@ class LocalApiController extends BaseController
             ->orderByDesc('created_at')
             ->limit((int) request()->query('limit', 50))
             ->get(['id', 'increment_id', 'status', 'base_grand_total', 'grand_total', 'customer_id', 'customer_email', 'shipping_method', 'shipping_title', 'created_at']),
+        ]);
+    }
+
+    /**
+     * CMS page list: GET cms/pages
+     */
+    public function cmsPages()
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        return response()->json(['data' => \Webkul\CMS\Models\Page::with('translations')->get()]);
+    }
+
+    /**
+     * CMS page detail: GET cms/pages/{urlKey}
+     */
+    public function cmsPage(string $urlKey)
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        $page = \Webkul\CMS\Models\PageTranslation::where('url_key', $urlKey)->firstOrFail();
+
+        return response()->json(['data' => \Webkul\CMS\Models\Page::with('translations')->findOrFail($page->cms_page_id)]);
+    }
+
+    /**
+     * CMS page update: PUT cms/pages/{urlKey}
+     * {locale?, page_title?, html_content?, meta_title?, meta_description?, meta_keywords?}
+     */
+    public function updateCmsPage(string $urlKey)
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        $page = \Webkul\CMS\Models\PageTranslation::where('url_key', $urlKey)->firstOrFail();
+
+        $data = request()->validate([
+            'locale' => 'string',
+            'page_title' => 'string',
+            'html_content' => 'string',
+            'meta_title' => 'string',
+            'meta_description' => 'string',
+            'meta_keywords' => 'string',
+        ]);
+
+        $locale = $data['locale'] ?? app()->getLocale();
+
+        $translation = \Webkul\CMS\Models\PageTranslation::firstOrNew([
+            'cms_page_id' => $page->cms_page_id,
+            'locale' => $locale,
+        ]);
+
+        foreach (Arr::only($data, ['page_title', 'html_content', 'meta_title', 'meta_description', 'meta_keywords']) as $k => $v) {
+            $translation->{$k} = $v;
+        }
+
+        $translation->save();
+
+        Artisan::call('cache:clear');
+        Artisan::call('responsecache:clear');
+
+        return response()->json(['data' => $translation]);
+    }
+
+    /**
+     * Home page contents (theme customizations): GET themes
+     */
+    public function themes()
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        return response()->json(['data' => \Webkul\Theme\Models\ThemeCustomization::orderBy('sort_order')->get()]);
+    }
+
+    /**
+     * Theme customization update: PUT themes/{id}
+     * {name?, sort_order?, status?, options?} — options is the per-type
+     * payload (static_content html, carousel product/category ids, ...).
+     */
+    public function updateTheme(int $id)
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        $theme = \Webkul\Theme\Models\ThemeCustomization::findOrFail($id);
+
+        $data = request()->validate([
+            'name' => 'string',
+            'sort_order' => 'integer',
+            'status' => 'integer',
+            'options' => 'array',
+        ]);
+
+        foreach (Arr::only($data, ['sort_order', 'status']) as $k => $v) {
+            $theme->{$k} = $v;
+        }
+
+        if (isset($data['options'])) {
+            $theme->options = $data['options'];
+        }
+
+        if (isset($data['name'])) {
+            $theme->name = $data['name'];
+        }
+
+        $theme->save();
+
+        Artisan::call('cache:clear');
+        Artisan::call('responsecache:clear');
+
+        return response()->json(['data' => $theme->fresh()]);
+    }
+
+    /**
+     * Poll intel: GET polls/{id}/votes — who's leading, the full voter
+     * list with double-count flags and current newsletter status.
+     */
+    public function pollVotes(int $id)
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        $poll = Poll::with('options')->findOrFail($id);
+
+        $votes = $poll->votes()->orderBy('created_at')->get(['email', 'poll_option_id', 'weight', 'created_at']);
+
+        $subscribed = SubscribersList::query()
+            ->whereIn('email', $votes->pluck('email')->unique())
+            ->where('is_subscribed', 1)
+            ->pluck('email')
+            ->flip();
+
+        $voters = $votes->map(fn ($vote) => [
+            'email' => $vote->email,
+            'option_id' => $vote->poll_option_id,
+            'weight' => (int) $vote->weight,
+            'double' => (int) $vote->weight === 2,
+            'subscribed_now' => $subscribed->has($vote->email),
+            'voted_at' => $vote->created_at?->toDateTimeString(),
+        ]);
+
+        $options = $poll->options->map(function ($option) use ($votes) {
+            $optionVotes = $votes->where('poll_option_id', $option->id);
+            $weighted = $optionVotes->sum('weight');
+
+            return [
+                'id' => $option->id,
+                'label' => $option->label,
+                'raw_votes' => $optionVotes->count(),
+                'weighted_votes' => (int) $weighted,
+            ];
+        });
+
+        $totalWeighted = $options->sum('weighted_votes') ?: 1;
+
+        return response()->json([
+            'poll' => [
+                'id' => $poll->id,
+                'question' => $poll->question,
+                'slug' => $poll->slug,
+                'status' => $poll->status,
+                'ends_at' => $poll->ends_at?->toDateTimeString(),
+                'ended' => $poll->ends_at !== null && now()->greaterThan($poll->ends_at),
+            ],
+            'options' => $options->each(fn ($o) => $o['percentage'] = round($o['weighted_votes'] / $totalWeighted * 100, 1))->all(),
+            'leader' => $options->sortByDesc('weighted_votes')->first()['label'] ?? null,
+            'total_votes' => $votes->count(),
+            'total_weighted' => $totalWeighted === 1 && $options->sum('weighted_votes') === 0 ? 0 : $options->sum('weighted_votes'),
+            'voters' => $voters->all(),
         ]);
     }
 
