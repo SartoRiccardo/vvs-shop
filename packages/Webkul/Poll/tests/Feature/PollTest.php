@@ -79,7 +79,7 @@ it('opts new subscribers into the newsletter for future polls, current vote coun
     ]);
 });
 
-it('still asks subscribed-after-creation voters for a choice and counts them once', function () {
+it('skips the question for subscribers who joined after the poll and counts them once', function () {
     $poll = Poll::factory()->hasOptions(2)->create();
 
     SubscribersList::create([
@@ -96,12 +96,7 @@ it('still asks subscribed-after-creation voters for a choice and counts them onc
 
     $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id])
         ->assertRedirect()
-        ->assertSessionHasErrors();
-
-    $this->post(route('shop.poll.vote', $poll->slug), [
-        'option_id' => $poll->options->first()->id,
-        'newsletter_choice' => 'yes',
-    ])->assertRedirect();
+        ->assertSessionHas('success');
 
     expect(PollVote::where('poll_id', $poll->id)->first()->weight)->toBe(1);
 });
@@ -217,4 +212,83 @@ it('shows results to everyone once the poll has ended, and blocks voting', funct
 
     $this->post(route('shop.poll.vote', $poll->slug), ['option_id' => $poll->options->first()->id])
         ->assertNotFound();
+});
+
+it('renders a balanced vote form with the newsletter question for unsubscribed voters', function () {
+    $poll = Poll::factory()->hasOptions(2)->create(['status' => 1]);
+
+    session(['poll_verified_email' => 'voter@example.com']);
+
+    $content = $this->get(route('shop.poll.view', $poll->slug))
+        ->assertOk()
+        ->getContent();
+
+    // Newsletter question present with both choices.
+    expect($content)->toContain('name="newsletter_choice"')
+        ->and($content)->toContain('id="poll-vote-submit"');
+
+    // The page's markup must be balanced: a stray closing div inside the
+    // newsletter question breaks Vue hydration and orphans the submit
+    // button (clicks do nothing) for unsubscribed voters only.
+    expect(substr_count($content, '<div'))->toBe(substr_count($content, '</div>'));
+});
+
+it('skips the newsletter question for subscribed voters', function () {
+    $poll = Poll::factory()->hasOptions(2)->create(['status' => 1]);
+
+    SubscribersList::create([
+        'email' => 'sub@example.com',
+        'is_subscribed' => 1,
+        'channel_id' => core()->getCurrentChannel()->id,
+    ]);
+
+    session(['poll_verified_email' => 'sub@example.com']);
+
+    $this->get(route('shop.poll.view', $poll->slug))
+        ->assertOk()
+        ->assertDontSee('value="yes"', false)
+        ->assertSee('id="poll-vote-submit"', false);
+});
+
+it('tells pre-poll subscribers their vote counts double', function () {
+    $poll = Poll::factory()->hasOptions(2)->create(['status' => 1]);
+
+    SubscribersList::create([
+        'email' => 'early@example.com',
+        'is_subscribed' => 1,
+        'channel_id' => core()->getCurrentChannel()->id,
+        'created_at' => now()->subDay(),
+    ]);
+
+    session(['poll_verified_email' => 'early@example.com']);
+
+    $this->get(route('shop.poll.view', $poll->slug))
+        ->assertOk()
+        ->assertSee($poll->copy('newsletter_subscribed_note'), false);
+});
+
+it('shows the voting-as line and a way to switch voters', function () {
+    $poll = Poll::factory()->hasOptions(2)->create(['status' => 1]);
+
+    session(['poll_verified_email' => 'voter@example.com']);
+
+    $this->get(route('shop.poll.view', $poll->slug))
+        ->assertOk()
+        ->assertSee('voter@example.com', false)
+        ->assertSee('?forget=1', false);
+});
+
+it('emits social embeds always and noindex only when hidden from seo', function () {
+    $visible = Poll::factory()->hasOptions(2)->create(['status' => 1]);
+
+    $content = $this->get(route('shop.poll.view', $visible->slug))->assertOk()->getContent();
+
+    expect($content)->toContain('og:title')
+        ->and($content)->not->toContain('noindex');
+
+    $hidden = Poll::factory()->hasOptions(2)->create(['status' => 1, 'hide_from_seo' => 1]);
+
+    $this->get(route('shop.poll.view', $hidden->slug))
+        ->assertOk()
+        ->assertSee('noindex');
 });
