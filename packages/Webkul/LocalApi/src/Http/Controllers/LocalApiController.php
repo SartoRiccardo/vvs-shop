@@ -615,6 +615,44 @@ class LocalApiController extends BaseController
     }
 
     /**
+     * Theme customization create: POST themes
+     * {type, name, sort_order?, status?, channel_id?, theme_code?, options}
+     */
+    public function createTheme()
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        $data = request()->validate([
+            'type' => ['required', 'in:product_carousel,category_carousel,image_carousel,footer_links,static_content,services_content'],
+            'name' => 'required|string',
+            'sort_order' => 'integer',
+            'status' => 'integer',
+            'channel_id' => 'integer',
+            'theme_code' => 'string',
+            'options' => 'required|array',
+        ]);
+
+        $theme = new \Webkul\Theme\Models\ThemeCustomization([
+            'type' => $data['type'],
+            'name' => $data['name'],
+            'sort_order' => $data['sort_order'] ?? 99,
+            'status' => $data['status'] ?? 1,
+            'channel_id' => $data['channel_id'] ?? core()->getCurrentChannel()->id,
+            'theme_code' => $data['theme_code'] ?? core()->getCurrentChannel()->theme,
+            'options' => $data['options'],
+        ]);
+
+        $theme->save();
+
+        Artisan::call('cache:clear');
+        Artisan::call('responsecache:clear');
+
+        return response()->json(['data' => $theme->fresh()], 201);
+    }
+
+    /**
      * Theme customization update: PUT themes/{id}
      * {name?, sort_order?, status?, options?} — options is the per-type
      * payload (static_content html, carousel product/category ids, ...).

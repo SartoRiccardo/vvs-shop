@@ -18,6 +18,7 @@ Route::controller(LocalApiController::class)->group(function () {
     Route::put('cms/pages/{urlKey}', 'updateCmsPage');
 
     Route::get('themes', 'themes');
+    Route::post('themes', 'createTheme');
     Route::put('themes/{id}', 'updateTheme');
     Route::put('polls/{id}', 'updatePoll');
     Route::delete('polls/{id}', 'deletePoll');
