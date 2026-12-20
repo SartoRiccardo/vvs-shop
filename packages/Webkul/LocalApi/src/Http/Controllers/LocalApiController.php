@@ -13,6 +13,7 @@ use Webkul\Marketing\Mail\NewsletterMail;
 use Webkul\Marketing\Models\Campaign;
 use Webkul\Poll\Models\Poll;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\Shipment;
 
 /**
  * Local-only admin API, bearer-token guarded (LOCAL_API_TOKEN in .env).
@@ -426,6 +427,70 @@ class LocalApiController extends BaseController
     }
 
     /**
+     * Shipment list, newest first: GET shipments?limit=
+     */
+    public function shipments()
+    {
+        return response()->json(['data' => \Webkul\Sales\Models\Shipment::query()
+            ->with('order:id,increment_id,status,customer_email')
+            ->orderByDesc('id')
+            ->limit((int) request()->query('limit', 50))
+            ->get(['id', 'order_id', 'track_number', 'carrier_title', 'total_qty', 'total_weight', 'inventory_source_name', 'email_sent', 'created_at'])]);
+    }
+
+    /**
+     * Shipment detail: GET shipments/{id}
+     */
+    public function shipment(int $id)
+    {
+        return response()->json(['data' => $this->shipmentPayload(
+            \Webkul\Sales\Models\Shipment::query()->findOrFail($id)
+        )]);
+    }
+
+    /**
+     * Is this tracking number already used: GET shipments/check/{trackNumber}
+     */
+    public function checkTrackNumber(string $trackNumber)
+    {
+        $shipment = \Webkul\Sales\Models\Shipment::query()
+            ->where('track_number', $trackNumber)
+            ->first();
+
+        return response()->json([
+            'track_number' => $trackNumber,
+            'used' => $shipment !== null,
+            'shipment' => $shipment ? $this->shipmentPayload($shipment) : null,
+        ]);
+    }
+
+    /**
+     * Full shipment payload shared by list/detail endpoints.
+     */
+    private function shipmentPayload($shipment)
+    {
+        return [
+            'id' => $shipment->id,
+            'track_number' => $shipment->track_number,
+            'carrier_title' => $shipment->carrier_title,
+            'total_qty' => $shipment->total_qty,
+            'total_weight' => $shipment->total_weight,
+            'inventory_source' => $shipment->inventory_source_name,
+            'email_sent' => (bool) $shipment->email_sent,
+            'created_at' => $shipment->created_at?->toDateTimeString(),
+            'order' => $shipment->order->only(['id', 'increment_id', 'status', 'customer_email']),
+            'shipping_address' => $shipment->address,
+            'items' => $shipment->items->map(fn ($item) => [
+                'sku' => $item->sku,
+                'name' => $item->name,
+                'qty' => $item->qty,
+                'weight' => $item->weight,
+                'type' => $item->type,
+            ]),
+        ];
+    }
+
+    /**
      * Order list: GET orders?status=&limit=
      */
     public function orders()
@@ -642,7 +707,7 @@ class LocalApiController extends BaseController
         $order = Order::query()
             ->when(is_numeric($id), fn ($q) => $q->where('id', $id)->orWhere('increment_id', $id))
             ->with([
-                'items:id,order_id,sku,name,qty_ordered,qty_shipped,weight,total,base_total,type,product_id,additional',
+                'items:id,order_id,sku,name,qty_ordered,qty_shipped,weight,price,base_price,total,base_total,type,product_id,additional',
                 'billing_address',
                 'shipping_address',
                 'customer:id,first_name,last_name,email',
@@ -652,7 +717,7 @@ class LocalApiController extends BaseController
         return response()->json(['data' => $order->only([
             'id', 'increment_id', 'status', 'grand_total', 'base_grand_total',
             'shipping_method', 'shipping_title', 'shipping_amount',
-            'customer_email', 'created_at',
+            'order_currency_code', 'base_currency_code', 'customer_email', 'created_at',
         ]) + [
             'customer' => $order->customer,
             'shipping_address' => $order->shipping_address,
@@ -661,11 +726,27 @@ class LocalApiController extends BaseController
                 'sku' => $item->sku,
                 'name' => $item->name,
                 'qty' => $item->qty_ordered,
+                'price' => $item->price,
                 'qty_shipped' => $item->qty_shipped,
                 'weight' => $item->weight,
                 'type' => $item->type,
                 'options' => $item->additional?->attributes ?? null,
             ]),
         ]]);
+    }
+
+    /**
+     * Track number of the most recent shipment (S10 successor fodder):
+     * GET shipments/last → {data: "LB000660082IT" | null}
+     */
+    public function lastShipment()
+    {
+        $track = Shipment::query()
+            ->whereNotNull('track_number')
+            ->where('track_number', '!=', '')
+            ->orderByDesc('id')
+            ->value('track_number');
+
+        return response()->json(['data' => $track]);
     }
 }

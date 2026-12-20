@@ -35,4 +35,9 @@ Route::controller(LocalApiController::class)->group(function () {
 
     Route::get('orders', 'orders');
     Route::get('orders/{id}', 'order');
+
+    Route::get('shipments/last', 'lastShipment');
+    Route::get('shipments/check/{trackNumber}', 'checkTrackNumber');
+    Route::get('shipments/{id}', 'shipment');
+    Route::get('shipments', 'shipments');
 });
