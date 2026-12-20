@@ -708,8 +708,7 @@ class LocalApiController extends BaseController
             ->when(is_numeric($id), fn ($q) => $q->where('id', $id)->orWhere('increment_id', $id))
             ->with([
                 'items:id,order_id,sku,name,qty_ordered,qty_shipped,weight,price,base_price,total,base_total,type,product_id,additional',
-                'billing_address',
-                'shipping_address',
+                'addresses',
                 'customer:id,first_name,last_name,email',
             ])
             ->firstOrFail();
