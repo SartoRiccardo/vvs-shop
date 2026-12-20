@@ -730,7 +730,7 @@ class LocalApiController extends BaseController
                 'qty_shipped' => $item->qty_shipped,
                 'weight' => $item->weight,
                 'type' => $item->type,
-                'options' => $item->additional?->attributes ?? null,
+                'options' => is_array($item->additional) ? ($item->additional['attributes'] ?? null) : null,
             ]),
         ]]);
     }
