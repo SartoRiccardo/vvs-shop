@@ -262,10 +262,6 @@ class LocalApiController extends BaseController
      */
     public function updateCampaign(int $id)
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         $data = request()->validate(['status' => 'required|integer']);
 
         $campaign = Campaign::findOrFail($id);
