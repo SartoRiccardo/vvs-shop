@@ -247,6 +247,20 @@ class LocalApiController extends BaseController
     /**
      * Campaign list: GET campaigns
      */
+    /**
+     * Email template list with content (for basing new drafts on the
+     * current design): GET templates
+     */
+    public function templates()
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        return response()->json(['data' => \Webkul\Marketing\Models\Template::query()
+            ->get(['id', 'name', 'status', 'content'])]);
+    }
+
     public function campaigns()
     {
         return response()->json(['data' => Campaign::with('email_template:id,name')->get()]);

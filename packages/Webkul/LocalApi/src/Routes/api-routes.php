@@ -23,6 +23,7 @@ Route::controller(LocalApiController::class)->group(function () {
     Route::put('polls/{id}', 'updatePoll');
     Route::delete('polls/{id}', 'deletePoll');
 
+    Route::get('templates', 'templates');
     Route::get('campaigns', 'campaigns');
     Route::post('campaigns/setup', 'setupCampaign');
     Route::post('campaigns/run', 'runCampaigns');
