@@ -352,6 +352,7 @@ class LocalApiController extends BaseController
             'to' => 'required|email',
             'subject' => 'string',
             'body' => 'string',
+            'campaign' => 'integer',
         ]);
 
         if (isset($data['body'])) {
@@ -362,7 +363,9 @@ class LocalApiController extends BaseController
             return response()->json(['sent' => true, 'to' => $data['to']]);
         }
 
-        $campaign = Campaign::where('status', 1)->firstOrFail();
+        $campaign = isset($data['campaign'])
+            ? Campaign::findOrFail($data['campaign'])
+            : Campaign::where('status', 1)->firstOrFail();
 
         Mail::to($data['to'])->send(new NewsletterMail($data['to'], $campaign));
 
