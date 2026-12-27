@@ -25,6 +25,7 @@ Route::controller(LocalApiController::class)->group(function () {
 
     Route::get('templates', 'templates');
     Route::get('campaigns', 'campaigns');
+    Route::put('campaigns/{id}', 'updateCampaign');
     Route::post('campaigns/setup', 'setupCampaign');
     Route::post('campaigns/run', 'runCampaigns');
     Route::post('mail/send', 'sendMail');

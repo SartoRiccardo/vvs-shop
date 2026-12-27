@@ -257,6 +257,24 @@ class LocalApiController extends BaseController
             ->get(['id', 'name', 'status', 'content'])]);
     }
 
+    /**
+     * Campaign status update: PUT campaigns/{id} {status}
+     */
+    public function updateCampaign(int $id)
+    {
+        if ($resp = $this->authorizeToken()) {
+            return $resp;
+        }
+
+        $data = request()->validate(['status' => 'required|integer']);
+
+        $campaign = Campaign::findOrFail($id);
+
+        $campaign->update($data);
+
+        return response()->json(['data' => ['id' => $campaign->id, 'name' => $campaign->name, 'status' => $campaign->status]]);
+    }
+
     public function campaigns()
     {
         return response()->json(['data' => Campaign::with('email_template:id,name')->get()]);
