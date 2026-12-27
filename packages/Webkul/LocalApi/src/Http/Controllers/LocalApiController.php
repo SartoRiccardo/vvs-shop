@@ -253,10 +253,6 @@ class LocalApiController extends BaseController
      */
     public function templates()
     {
-        if ($resp = $this->authorizeToken()) {
-            return $resp;
-        }
-
         return response()->json(['data' => \Webkul\Marketing\Models\Template::query()
             ->get(['id', 'name', 'status', 'content'])]);
     }
