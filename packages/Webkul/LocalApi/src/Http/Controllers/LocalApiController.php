@@ -279,7 +279,8 @@ class LocalApiController extends BaseController
     /**
      * Create the full email-marketing stack in one call: POST campaigns/setup
      * {template: {name, subject?, content}, campaign: {name, subject?},
-     *  event?: {name, date?} — defaults to dateless (always eligible)}
+     *  event?: {name, date?} — defaults to dateless (always eligible),
+     *  customer_group?: code — defaults to guest}
      * Template status = active, campaign status = 1, guest group, channel 1.
      * Afterwards POST campaigns/run sends it to every active subscriber.
      */
@@ -293,6 +294,7 @@ class LocalApiController extends BaseController
             'campaign.subject' => 'string',
             'event.name' => 'string',
             'event.date' => 'nullable|date',
+            'customer_group' => 'string',
         ]);
 
         $template = \Webkul\Marketing\Models\Template::updateOrCreate(
@@ -308,7 +310,7 @@ class LocalApiController extends BaseController
             ['date' => $data['event']['date'] ?? null]
         );
 
-        $group = \Webkul\Customer\Models\CustomerGroup::where('code', 'guest')->firstOrFail();
+        $group = \Webkul\Customer\Models\CustomerGroup::where('code', $data['customer_group'] ?? 'guest')->firstOrFail();
 
         $campaign = Campaign::updateOrCreate(
             ['name' => $data['campaign']['name']],
